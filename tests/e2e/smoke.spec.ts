@@ -79,6 +79,23 @@ test.describe("admin", () => {
     expect(await openFirstTicket(page), "admin inbox should list tickets").toBe(true);
   });
 
+  test("narrows the inbox with views and filter chips", async ({ page }) => {
+    await page.goto("/tickets");
+    const views = page.getByRole("navigation", { name: "문의 보기" });
+    await expect(views.getByRole("link", { name: /미배정/ })).toBeVisible();
+
+    await views.getByRole("link", { name: /답변 대기/ }).click();
+    await expect(page).toHaveURL(/status=answer_pending/);
+    await expect(views.getByRole("link", { name: /답변 대기/ })).toHaveAttribute("aria-current", "page");
+
+    await page.getByRole("button", { name: "필터" }).click();
+    await page.getByRole("group", { name: "우선순위" }).getByRole("button", { name: "긴급" }).click();
+    await expect(page).toHaveURL(/priority=urgent/);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "우선순위: 긴급 필터 제거" }).click();
+    await expect(page).not.toHaveURL(/priority=/);
+  });
+
   test("opens admin-only user management", async ({ page }) => {
     await page.goto("/admin/users");
     await expect(page).toHaveURL(/\/admin\/users/);

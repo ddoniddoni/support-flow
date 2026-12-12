@@ -20,21 +20,23 @@ import {
   StatusBadge,
 } from "@/components/common/domain-badges";
 import { ResponseClock } from "@/components/common/response-clock";
+import { useResponseTarget } from "../hooks/use-response-target";
 import { getCategoryLabel } from "@/lib/domain-labels";
 import { cn } from "@/lib/utils";
 import type { Tables } from "@/types/database";
 
 import type { TicketListItem } from "../types";
+import { formatTicketNumber } from "../utils/ticket-detail-format";
 
 const adminColumnWidths = [
   "w-auto",
   "w-[92px]",
+  "w-[80px]",
+  "w-[120px]",
+  "w-[112px]",
   "w-[92px]",
-  "w-[88px]",
-  "w-[132px]",
-  "w-[88px]",
-  "w-[104px]",
-  "w-[104px]",
+  "w-[112px]",
+  "w-[96px]",
 ];
 
 const customerColumnWidths = [
@@ -45,7 +47,7 @@ const customerColumnWidths = [
 ];
 
 const dateHeaderClassName = "text-right";
-const dateCellClassName = "text-right tabular-nums";
+const dateCellClassName = "text-right text-[13px] tabular-nums text-muted-foreground";
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("ko-KR", {
@@ -65,13 +67,6 @@ function formatShortDateTime(value: string) {
   return `${month}.${day} ${hours}:${minutes}`;
 }
 
-function formatTicketNumber(ticketNumber: number | null | undefined) {
-  if (!ticketNumber) {
-    return "접수번호 없음";
-  }
-
-  return `SF-${String(ticketNumber).padStart(4, "0")}`;
-}
 
 function getAssigneeLabel(ticket: TicketListItem) {
   if (ticket.assignee?.name) {
@@ -98,6 +93,18 @@ function AIStatusBadges({ ticket }: { ticket: TicketListItem }) {
     return <AISentimentChip sentiment={ticket.ai_sentiment} />;
   }
   return <span className="text-xs text-muted-foreground">특이사항 없음</span>;
+}
+
+/** Thin colored edge on rows whose response window is nearly used up or already overdue. */
+function ResponseEdge({ ticket }: { ticket: TicketListItem }) {
+  const { tone } = useResponseTarget(ticket);
+  if (tone !== "risk" && tone !== "breached") return null;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("absolute inset-y-0 left-0 w-[3px]", tone === "breached" ? "bg-danger" : "bg-warning")}
+    />
+  );
 }
 
 function UnreadIndicator({ count = 0 }: { count?: number }) {
@@ -133,8 +140,9 @@ function MobileTicketCard({
   return (
     <Link
       href={href}
-      className="grid gap-3 rounded-lg border border-border bg-card p-3 shadow-xs"
+      className="relative grid gap-3 overflow-hidden rounded-lg border border-border bg-card p-3 pl-4 shadow-xs"
     >
+      {isCustomer ? null : <ResponseEdge ticket={ticket} />}
       <div>
         <div className="flex min-w-0 items-start gap-2">
           <p className="min-w-0 font-medium text-foreground">{ticket.title}</p>
@@ -188,7 +196,7 @@ export function TicketListTable({
   const canSelect = role === "admin" && selection !== undefined;
   const allSelected = tickets.length > 0 && tickets.every(ticket => selection?.ids.includes(ticket.id));
   const isAgent = role === "agent";
-  const columnWidths = isCustomer ? customerColumnWidths : isAgent ? ["w-auto", "w-[104px]", "w-[88px]", "w-[104px]", "w-[104px]", "w-[112px]"] : adminColumnWidths;
+  const columnWidths = isCustomer ? customerColumnWidths : isAgent ? ["w-auto", "w-[96px]", "w-[80px]", "w-[128px]", "w-[120px]", "w-[96px]"] : adminColumnWidths;
   const resolveTicketHref =
     getTicketHref ?? ((ticketId: string) => `/tickets/${ticketId}`);
 
@@ -233,8 +241,9 @@ export function TicketListTable({
                 )}
                 key={ticket.id}
               >
-                {canSelect ? <TableCell><SelectionCheckbox label={`${formatTicketNumber(ticket.ticket_number)} 선택`} checked={selection.ids.includes(ticket.id)} disabled={selection.disabled} onChange={() => selection.onToggle(ticket.id)} /></TableCell> : null}
-                <TableCell className={cn("min-w-0", isAgent && "py-5 pr-5")}>
+                {canSelect ? <TableCell className="relative"><ResponseEdge ticket={ticket} /><SelectionCheckbox label={`${formatTicketNumber(ticket.ticket_number)} 선택`} checked={selection.ids.includes(ticket.id)} disabled={selection.disabled} onChange={() => selection.onToggle(ticket.id)} /></TableCell> : null}
+                <TableCell className={cn("relative min-w-0", isAgent && "py-5 pr-5")}>
+                  {!canSelect && !isCustomer ? <ResponseEdge ticket={ticket} /> : null}
                   <Link
                     href={resolveTicketHref(ticket.id)}
                     className="flex min-w-0 items-center gap-2 font-medium text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -265,7 +274,7 @@ export function TicketListTable({
                   </TableCell>
                 )}
                 {isCustomer ? null : (
-                  <TableCell>
+                  <TableCell className="pr-5">
                     <ResponseClock ticket={ticket} />
                   </TableCell>
                 )}
@@ -289,7 +298,7 @@ export function TicketListTable({
                     {getCategoryLabel(ticket.category)}
                   </TableCell>
                 ) : null}
-                <TableCell className={dateCellClassName}>
+                <TableCell className={cn(dateCellClassName, !isCustomer && "font-mono")}>
                   {isCustomer
                     ? formatDate(ticket.updated_at)
                     : formatShortDateTime(ticket.updated_at)}
