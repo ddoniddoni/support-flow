@@ -1,6 +1,7 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { recordDemoEvent } from "@/features/demo/demo-missions";
 export function useTicketFeedback(
   ticketId: string,
   replyId: string,
@@ -43,8 +44,9 @@ export function useSubmitFeedback() {
       if (error) throw error;
       return data;
     },
-    onSuccess: () =>
-      Promise.all(
+    onSuccess: () => {
+      recordDemoEvent("feedback-sent");
+      return Promise.all(
         [
           "ticket-feedback",
           "feedback",
@@ -57,7 +59,8 @@ export function useSubmitFeedback() {
           "ai-dashboard-stats",
           "ticket-ai-analysis",
         ].map((key) => client.invalidateQueries({ queryKey: [key] })),
-      ),
+      );
+    },
   });
 }
 export function useFeedbackOverview(

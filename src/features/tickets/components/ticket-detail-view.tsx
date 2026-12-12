@@ -9,6 +9,7 @@ import { TicketReadReceipt } from "@/features/notifications/ticket-read-receipt"
 import { EmptyState } from "@/components/common/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { PriorityBadge, StatusBadge } from "@/components/common/domain-badges";
+import { recordDemoEvent } from "@/features/demo/demo-missions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -697,7 +698,7 @@ function TicketDetailContent({
               ticket={ticket}
               profile={profile}
               latestReplyOrder={data.replies.reduce((latest, reply) => reply.is_internal ? latest : Math.max(latest, reply.reply_order), 0)}
-              onUseReplyDraft={(draft) => replyComposerRef.current?.useDraft(draft)}
+              onUseReplyDraft={(draft) => { replyComposerRef.current?.useDraft(draft); recordDemoEvent("ai-draft-used"); }}
             />
           ) : null}
 

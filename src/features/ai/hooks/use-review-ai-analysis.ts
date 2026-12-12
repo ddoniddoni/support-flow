@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { recordDemoEvent } from "@/features/demo/demo-missions";
+
 import {
   reviewAIAnalysis,
   sendAIAnalysisToReview,
@@ -31,6 +33,7 @@ export function useReviewAIAnalysis() {
   return useMutation({
     mutationFn: reviewAIAnalysis,
     onSuccess: async (_analysis, input: ReviewAIAnalysisInput) => {
+      recordDemoEvent("ai-reviewed");
       await invalidateQueries(input.ticketId);
     },
   });

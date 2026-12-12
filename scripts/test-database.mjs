@@ -105,5 +105,9 @@ await check('customer can update their display name', () => asUser(customer, asy
  const { runResponsePolicyCollisionTests } = await import('../tests/database/response-policy-collision.mjs');
  await runResponsePolicyCollisionTests({ db, check, asUser, customer, agent, admin, other });
 }
+{
+ const { runDemoResetTests } = await import('../tests/database/demo-reset.mjs');
+ await runDemoResetTests({ db, check, customer });
+}
 await db.close();
 assert.equal(failures, 0, `${failures} database regression(s)`);

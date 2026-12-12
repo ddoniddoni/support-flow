@@ -24,9 +24,21 @@ npm run dev
 1. `docs/SUPABASE_SCHEMA.sql`
 2. `docs/AI_SCHEMA_MIGRATION.sql`
 3. `supabase/migrations/20260906094054_harden_support_workflow.sql`
-4. 필요한 경우에만 `docs/DEMO_ACCOUNTS.sql` — 공개 데모 전용
+4. 나머지 `supabase/migrations/*.sql`을 파일명 순서대로
+5. 필요한 경우에만 `docs/DEMO_ACCOUNTS.sql` — 공개 데모 전용. 데모 시나리오 함수를 호출하므로 마이그레이션을 모두 적용한 뒤 실행합니다.
 
 기존 데이터베이스에 기본 스키마와 AI 스키마가 이미 있으면 **3번만 적용**합니다. 더 오래된 DB에 `ticket_number`가 없다면 `docs/TICKET_NUMBER_MIGRATION.sql`을 먼저 적용합니다. 기본 스키마를 기존 DB에 다시 실행하지 않습니다.
+
+### 공개 데모 시나리오와 매일 초기화
+
+`20261213120000_demo_workspace_reset.sql`은 `supportflow_private.reset_demo_workspace()`를 만들고, `pg_cron`이 있으면 매일 04:00 KST(`0 19 * * *` UTC)에 실행되도록 `supportflow-demo-reset` 작업을 등록합니다.
+
+- 데모 계정(`customer@test.com`, `agent@test.com`, `admin@test.com`)이 없는 DB에서는 아무것도 바꾸지 않고 `skipped`를 반환합니다. 운영 DB에 적용해도 안전합니다.
+- 데모 고객과 `@persona.supportflow.test` 페르소나 고객이 소유한 문의만 지우고, 문의 29건으로 된 시나리오(대화, 내부 메모, 활동 기록, AI 분석·검토, 고객 평가, 응답 기한 임박·초과)를 다시 만듭니다. 일반 가입자의 문의는 건드리지 않습니다.
+- 방문자가 사용자 관리에서 바꾼 데모 계정 역할도 원래대로 되돌립니다. 답변 템플릿과 응답 목표 정책은 유지합니다.
+- 페르소나 계정(고객 8명, 상담원 2명)은 `docs/DEMO_ACCOUNTS.sql`이 만듭니다. 로그인할 수 없는 계정이며, 없으면 모든 문의가 데모 고객·데모 상담원에게 배정됩니다.
+- 첨부파일 레코드는 문의와 함께 지워지지만 Storage의 파일은 남습니다. 필요하면 Storage에서 `ticket-attachments` 버킷을 주기적으로 정리합니다.
+- 바로 초기화하려면 SQL 편집기에서 `select supportflow_private.reset_demo_workspace();`를 실행합니다. 실행 내역은 Supabase Cron에서 확인합니다.
 
 현재 저장소는 기존 수동 SQL에서 마이그레이션 관리로 넘어가는 중입니다. `supabase/migrations`는 전체 초기 스키마가 아니라 기존 DB에 적용할 증분 변경을 담습니다. 초기 SQL이 적용되지 않은 DB에 `db push`만 실행하면 안 됩니다. 이후 변경은 Supabase CLI의 `migration new`로 생성합니다.
 

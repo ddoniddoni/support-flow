@@ -45,29 +45,3 @@ export function isDemoProfile(profile: { email: string; role: Role }) {
       account.role === profile.role,
   );
 }
-export const demoGuides: Record<
-  Role,
-  { title: string; description: string; href: string; action: string }
-> = {
-  customer: {
-    title: "첫 문의를 남겨 보세요",
-    description:
-      "문의와 첨부파일을 등록한 뒤, 내 문의에서 지원팀의 답변과 처리 상태를 확인할 수 있습니다.",
-    href: "/tickets/new#inquiry-heading",
-    action: "문의 등록하기",
-  },
-  agent: {
-    title: "배정된 문의에서 답변을 준비해 보세요",
-    description:
-      "문의 상세에서 AI 요약과 답변 초안을 확인하고, 내부 메모 또는 고객에게 공개할 답변을 작성할 수 있습니다.",
-    href: "/tickets",
-    action: "내 배정 문의 보기",
-  },
-  admin: {
-    title: "문의 배정부터 팀 운영을 살펴보세요",
-    description:
-      "문의함에서 여러 문의를 선택해 상담원에게 배정하고, 대시보드와 AI 검토에서 팀의 처리 현황을 확인할 수 있습니다.",
-    href: "/tickets",
-    action: "문의 배정하기",
-  },
-};
