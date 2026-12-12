@@ -1,8 +1,9 @@
 "use client";
 
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AlertCircle, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { AIDashboardInsights } from "@/features/ai/components/ai-dashboard-insights";
 import type { Tables } from "@/types/database";
 
@@ -30,7 +31,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
   const statsQuery = useDashboardStats({ profile });
 
   return (
-    <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 sm:px-6 lg:px-8 dark:[--muted-foreground:#a8b5c8]">
+    <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -51,16 +52,13 @@ export function DashboardView({ profile }: DashboardViewProps) {
       {statsQuery.isLoading ? <DashboardSkeleton /> : null}
 
       {statsQuery.isError ? (
-        <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="flex flex-wrap items-start gap-3 rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger">
           <AlertCircle className="mt-0.5 size-4" aria-hidden="true" />
-          <div>
-            <p className="font-medium">
-              대시보드 통계를 불러오지 못했습니다.
-            </p>
-            <p className="mt-1 text-red-600">
-              잠시 후 다시 시도해 주세요. 문제가 계속되면 관리자에게 문의해 주세요.
-            </p>
+          <div className="min-w-0 flex-1">
+            <p className="font-medium">문의 처리 현황을 불러오지 못했습니다.</p>
+            <p className="mt-1">네트워크 연결을 확인한 뒤 다시 불러와 주세요.</p>
           </div>
+          <Button size="sm" variant="outline" disabled={statsQuery.isFetching} onClick={() => void statsQuery.refetch()}>다시 불러오기</Button>
         </div>
       ) : null}
 
@@ -75,12 +73,12 @@ export function DashboardView({ profile }: DashboardViewProps) {
         />
       ) : null}
 
-      <details className="rounded-xl border border-border bg-card"><summary className="cursor-pointer rounded-xl p-5 text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">AI 분석 통계 <span className="ml-2 text-xs font-normal text-muted-foreground">감정 · 긴급도 · 신뢰도</span></summary><div className="border-t border-border p-4"><AIDashboardInsights profile={profile} /></div></details>
+      <AIDashboardInsights profile={profile} />
 
-      <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-        <CheckCircle2 className="size-4 text-emerald-600" aria-hidden="true" />
-        <span>통계는 현재 계정의 역할 기반 접근 범위로 집계됩니다.</span>
-      </div>
+      <p className="flex items-center gap-2 text-xs text-muted-foreground">
+        <ShieldCheck className="size-4 text-success" aria-hidden="true" />
+        {profile.role === "agent" ? "모든 수치는 내게 배정된 문의만 집계합니다." : "모든 수치는 지원팀 전체 문의를 집계합니다."}
+      </p>
     </div>
   );
 }

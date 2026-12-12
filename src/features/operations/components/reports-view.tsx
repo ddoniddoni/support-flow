@@ -6,6 +6,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/common/empty-state";
 import { useDashboardStats } from "@/features/dashboard/hooks/use-dashboard-stats";
 import { DashboardSkeleton } from "@/features/dashboard/components/dashboard-skeleton";
+import { TicketTrendChart } from "@/features/dashboard/components/ticket-trend-chart";
 import { AIDashboardInsights } from "@/features/ai/components/ai-dashboard-insights";
 import type { Tables } from "@/types/database";
 
@@ -24,12 +25,13 @@ export function ReportsView({ profile }: { profile: Pick<Tables<"profiles">, "id
       <Button variant="outline" disabled={query.isFetching} onClick={refresh}>새로고침</Button>
     </div>
     {query.isLoading ? <DashboardSkeleton /> : query.isError ?
-      <div role="alert" className="rounded-lg border p-4"><p>리포트를 불러오지 못했습니다. 다시 시도해 주세요.</p></div> : stats && stats.totalTickets === 0 ?
+      <div role="alert" className="rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger"><p className="font-medium">리포트를 불러오지 못했습니다.</p><p className="mt-1">네트워크 연결을 확인한 뒤 새로고침을 눌러 주세요.</p></div> : stats && stats.totalTickets === 0 ?
       <EmptyState title="집계할 문의가 없습니다" description="접수되거나 배정된 문의가 생기면 운영 현황을 확인할 수 있습니다." /> : stats ? <>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[["전체 문의", stats.totalTickets], ["답변 대기", stats.activeTickets], ["답변 완료", stats.resolvedTickets], ["담당자 필요", stats.unassignedActiveTickets]].map(([label, value]) =>
           <div key={label} className="rounded-lg border bg-card p-4"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-2 text-3xl font-semibold tabular-nums">{value}<span className="ml-1 text-sm font-normal">건</span></p></div>)}
       </div>
+      <TicketTrendChart items={stats.dailyTrend} scopeLabel={profile.role === "admin" ? "날짜별 새 문의와 지원팀이 보낸 고객 답변 수입니다." : "내게 배정된 새 문의와 내가 보낸 고객 답변 수입니다."} />
       <div className="grid gap-4 lg:grid-cols-2">
         {[{ title: "답변 상태", items: stats.statusDistribution, filter: "status" }, { title: "문의 유형", items: stats.categoryDistribution, filter: "category" }].map(group =>
           <section key={group.title} className="rounded-lg border bg-card p-4"><h2 className="font-semibold">{group.title}</h2>

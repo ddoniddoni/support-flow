@@ -1,25 +1,21 @@
 import {
-  Archive,
-  ArrowUpRight,
   CheckCircle2,
-  Inbox,
-  TicketCheck,
-  MessageSquareText,
   ChevronRight,
+  Inbox,
+  MessageSquareText,
+  Send,
+  TicketPlus,
 } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
 
+import { AISentimentChip, AIUrgencyChip, CategoryBadge } from "@/components/common/domain-badges";
 import { SignalCard } from "@/components/common/signal-card";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { formatTicketNumber } from "@/features/tickets/utils/ticket-detail-format";
+import { priorityLabels } from "@/lib/domain-labels";
 import { cn } from "@/lib/utils";
-import type {
-  AISentiment,
-  AIUrgency,
-  Role,
-  TicketPriority,
-} from "@/types/domain";
+import type { Role, TicketPriority } from "@/types/domain";
 
 import type {
   AssigneeWorkloadItem,
@@ -27,53 +23,14 @@ import type {
   DashboardTicket,
   DistributionItem,
 } from "../api/dashboard-api";
+import { formatDayDelta } from "../utils/daily-trend";
+import { TicketTrendChart } from "./ticket-trend-chart";
 
-const priorityLabels: Record<TicketPriority, string> = {
-  low: "낮음",
-  medium: "보통",
-  high: "높음",
-  urgent: "긴급",
-};
-
-const categoryLabels: Record<string, string> = {
-  account: "계정",
-  billing: "결제",
-  technical: "기술 지원",
-  product: "제품 문의",
-  other: "기타",
-};
-
-const priorityBorderClassNames: Record<TicketPriority, string> = {
+const priorityEdgeClassNames: Record<TicketPriority, string> = {
   low: "border-l-transparent",
   medium: "border-l-transparent",
-  high: "border-l-orange-400",
-  urgent: "border-l-red-500",
-};
-
-const sentimentLabels: Record<AISentiment, string> = {
-  positive: "긍정",
-  neutral: "중립",
-  negative: "부정",
-};
-
-const sentimentTones: Record<AISentiment, ToneBadgeProps["tone"]> = {
-  positive: "emerald",
-  neutral: "muted",
-  negative: "red",
-};
-
-const urgencyLabels: Record<AIUrgency, string> = {
-  low: "낮음",
-  medium: "보통",
-  high: "높음",
-  critical: "긴급 검토",
-};
-
-const urgencyTones: Record<AIUrgency, ToneBadgeProps["tone"]> = {
-  low: "muted",
-  medium: "sky",
-  high: "orange",
-  critical: "red",
+  high: "border-l-warning-line",
+  urgent: "border-l-danger",
 };
 
 type OperationsPreviewProps = {
@@ -86,19 +43,6 @@ type OperationsPreviewProps = {
   ticketHrefMode?: "detail" | "tickets";
 };
 
-type ToneBadgeProps = {
-  children: ReactNode;
-  tone: "amber" | "blue" | "emerald" | "muted" | "orange" | "red" | "sky";
-};
-
-function formatTicketNumber(ticketNumber: number | null | undefined) {
-  if (!ticketNumber) {
-    return "접수번호 없음";
-  }
-
-  return `SF-${String(ticketNumber).padStart(4, "0")}`;
-}
-
 function getResolvedRate(stats: DashboardStats) {
   if (!stats.totalTickets) {
     return 0;
@@ -107,47 +51,20 @@ function getResolvedRate(stats: DashboardStats) {
   return Math.round((stats.resolvedTickets / stats.totalTickets) * 100);
 }
 
-function ToneBadge({ children, tone }: ToneBadgeProps) {
-  return (
-    <Badge variant="outline"
-      className={cn(
-        "inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-md border px-2 text-xs font-medium",
-        tone === "amber" && "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-200",
-        tone === "blue" && "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-400/25 dark:bg-blue-400/10 dark:text-blue-200",
-        tone === "emerald" &&
-          "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-200",
-        tone === "muted" && "border-border bg-muted text-muted-foreground",
-        tone === "orange" && "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-400/25 dark:bg-orange-400/10 dark:text-orange-200",
-        tone === "red" && "border-red-200 bg-red-50 text-red-700 dark:border-red-400/25 dark:bg-red-400/10 dark:text-red-200",
-        tone === "sky" && "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-sky-200",
-      )}
-    >
-      {children}
-    </Badge>
-  );
-}
-
 function AIStatusBadges({ ticket }: { ticket: DashboardTicket }) {
-  if (!ticket.ai_needs_review && ticket.ai_sentiment !== "negative" && ticket.ai_urgency !== "high" && ticket.ai_urgency !== "critical") return null;
+  const urgent = ticket.ai_urgency === "high" || ticket.ai_urgency === "critical";
+  if (!ticket.ai_needs_review && ticket.ai_sentiment !== "negative" && !urgent) return null;
 
   return (
     <div className="flex flex-wrap gap-1.5">
-      {ticket.ai_needs_review ? <ToneBadge tone="amber">AI 검토 필요</ToneBadge> : null}
-      {ticket.ai_sentiment === "negative" ? (
-        <ToneBadge tone={sentimentTones[ticket.ai_sentiment]}>
-          감정 {sentimentLabels[ticket.ai_sentiment]}
-        </ToneBadge>
-      ) : null}
-      {ticket.ai_urgency === "high" || ticket.ai_urgency === "critical" ? (
-        <ToneBadge tone={urgencyTones[ticket.ai_urgency]}>
-          AI 긴급도 {urgencyLabels[ticket.ai_urgency]}
-        </ToneBadge>
-      ) : null}
+      {ticket.ai_needs_review ? <Badge variant="warning">AI 검토 필요</Badge> : null}
+      {ticket.ai_sentiment === "negative" ? <AISentimentChip sentiment={ticket.ai_sentiment} /> : null}
+      {urgent && ticket.ai_urgency ? <AIUrgencyChip urgency={ticket.ai_urgency} /> : null}
     </div>
   );
 }
 
-const receivedAtFormatter = new Intl.DateTimeFormat("ko-KR", {month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+const receivedAtFormatter = new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 function PriorityQueueItem({ href, ticket, showAssignee }: {
   href: string;
@@ -156,7 +73,7 @@ function PriorityQueueItem({ href, ticket, showAssignee }: {
 }) {
   const customerName = ticket.customer?.name ?? "고객";
   return (
-    <Link href={href} className={cn("group block border-b border-l-2 border-border p-5 transition-colors last:border-b-0 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", priorityBorderClassNames[ticket.priority])}>
+    <Link href={href} className={cn("group block border-b border-l-2 border-border p-5 transition-colors last:border-b-0 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", priorityEdgeClassNames[ticket.priority])}>
       <div className="flex items-start gap-3">
         <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-sm font-semibold text-muted-foreground">{customerName.slice(0,1)}</span>
         <div className="min-w-0 flex-1">
@@ -167,10 +84,10 @@ function PriorityQueueItem({ href, ticket, showAssignee }: {
           <h3 className="mt-2 line-clamp-2 break-words text-base font-semibold leading-7 text-foreground group-hover:text-primary">{ticket.title}</h3>
           {ticket.content ? <p className="mt-1 line-clamp-2 whitespace-pre-line break-words text-sm leading-6 text-muted-foreground">{ticket.content}</p> : null}
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5 text-blue-700 dark:text-blue-300"><MessageSquareText className="size-3.5" aria-hidden="true" />답변 대기</span>
-            <span>{formatTicketNumber(ticket.ticket_number)}</span>
-            <span>{categoryLabels[ticket.category] ?? ticket.category}</span>
-            {ticket.priority === "urgent" || ticket.priority === "high" ? <span className="font-medium text-rose-700 dark:text-rose-300">우선순위 {priorityLabels[ticket.priority]}</span> : null}
+            <span className="inline-flex items-center gap-1.5 text-info"><MessageSquareText className="size-3.5" aria-hidden="true" />답변 대기</span>
+            <span className="font-mono tabular-nums">{formatTicketNumber(ticket.ticket_number)}</span>
+            <CategoryBadge category={ticket.category} />
+            {ticket.priority === "urgent" || ticket.priority === "high" ? <span className={cn("font-medium", ticket.priority === "urgent" ? "text-danger" : "text-warning")}>우선순위 {priorityLabels[ticket.priority]}</span> : null}
             {showAssignee ? <span>{ticket.assignee?.name ?? "담당자 필요"}</span> : null}
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3">
@@ -183,40 +100,53 @@ function PriorityQueueItem({ href, ticket, showAssignee }: {
   );
 }
 
-function DistributionPanel({
-  description,
+export function DistributionList({
+  filterKey,
   items,
   title,
 }: {
-  description: string;
+  filterKey: "status" | "category";
   items: DistributionItem[];
   title: string;
 }) {
+  const visible = items.filter((item) => item.count > 0 || filterKey === "status");
   return (
-    <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
-      <p className="text-sm font-semibold text-foreground">{title}</p>
-      <p className="mt-1 text-xs leading-5 text-muted-foreground">
-        {description}
-      </p>
-      <div className="mt-4 grid gap-3">
-        {items.map((item) => (
-          <div key={item.key}>
-            <div className="flex items-center justify-between gap-3 text-xs">
-              <span className="font-medium text-foreground">{item.label}</span>
-              <span className="text-muted-foreground">
-                {item.count}건 · {item.percentage}%
+    <div>
+      <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
+      <ul className="mt-3 grid gap-1">
+        {visible.map((item) => (
+          <li key={item.key}>
+            <Link
+              href={`/tickets?${filterKey}=${item.key}`}
+              className="block rounded-md px-2 py-1.5 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="flex items-center justify-between gap-3 text-sm">
+                <span className="text-foreground">{item.label}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  <span className="font-medium text-foreground">{item.count}건</span> · {item.percentage}%
+                </span>
               </span>
-            </div>
-            <div className="mt-2 h-2 rounded-full bg-muted">
-              <div
-                className="h-2 rounded-full bg-primary"
-                style={{ width: `${item.percentage}%` }}
-              />
-            </div>
-          </div>
+              <span className="mt-1.5 block h-1.5 rounded-full bg-muted">
+                <span className="block h-1.5 rounded-full bg-primary" style={{ width: `${item.percentage}%` }} />
+              </span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
+  );
+}
+
+function DistributionPanel({ stats }: { stats: DashboardStats }) {
+  return (
+    <section aria-labelledby="distribution-title" className="min-w-0 rounded-xl border border-border bg-card p-5">
+      <h2 id="distribution-title" className="text-base font-semibold">문의 분포</h2>
+      <p className="mt-1 text-xs leading-5 text-muted-foreground">전체 {stats.totalTickets}건 기준입니다. 항목을 선택하면 해당 문의만 봅니다.</p>
+      <div className="mt-4 grid gap-5">
+        <DistributionList filterKey="status" items={stats.statusDistribution} title="답변 상태" />
+        <DistributionList filterKey="category" items={stats.categoryDistribution} title="문의 유형" />
+      </div>
+    </section>
   );
 }
 
@@ -347,21 +277,22 @@ export function OperationsPreview({
 }: OperationsPreviewProps) {
   const isAdmin = profileRole === "admin";
   const pending = stats.openTickets + stats.inProgressTickets;
+  const answeredScope = isAdmin ? "지원팀 전체" : "내가 보낸 답변";
   const metrics = [
     { label: "답변 대기", value: pending, detail: "고객에게 답변이 필요한 문의", icon: Inbox, tone: "info" as const, href: "/tickets?status=answer_pending" },
-    { label: isAdmin ? "전체 문의" : "내 배정 문의", value: stats.totalTickets, detail: `오늘 접수 ${stats.createdToday}건`, icon: TicketCheck, tone: "neutral" as const, href: "/tickets" },
-    { label: "답변 완료", value: stats.resolvedTickets, detail: `전체 문의 중 ${getResolvedRate(stats)}%`, icon: CheckCircle2, tone: "success" as const, href: "/tickets?status=resolved" },
-    { label: "종료", value: stats.closedTickets, detail: "상담을 종료한 문의", icon: Archive, tone: "neutral" as const, href: "/tickets?status=closed" },
+    { label: "오늘 접수", value: stats.createdToday, detail: formatDayDelta(stats.createdToday, stats.createdYesterday), icon: TicketPlus, tone: "neutral" as const, href: "/tickets?sort=created_desc" },
+    { label: "오늘 보낸 답변", value: stats.answeredToday, detail: `${answeredScope} · ${formatDayDelta(stats.answeredToday, stats.answeredYesterday)}`, icon: Send, tone: "neutral" as const, href: "#ticket-trend" },
+    { label: "답변 완료", value: stats.resolvedTickets, detail: `${isAdmin ? "전체" : "배정"} ${stats.totalTickets}건 중 ${getResolvedRate(stats)}%`, icon: CheckCircle2, tone: "success" as const, href: "/tickets?status=resolved" },
   ];
   const actions = [
-    { label: "AI 검토가 필요한 답변 대기", count: stats.reviewRequiredTickets, href: "/tickets?status=answer_pending&ai_review=yes", tone: "text-amber-800 dark:text-amber-200" },
-    { label: "긴급 우선순위 문의", count: stats.urgentTickets, href: "/tickets?priority=urgent", tone: "text-rose-700 dark:text-rose-300" },
-    ...(isAdmin ? [{ label: "담당자 없는 답변 대기", count: stats.unassignedActiveTickets, href: "/tickets?status=answer_pending&assignee=unassigned", tone: "text-amber-800 dark:text-amber-200" }] : []),
+    { label: "AI 검토가 필요한 답변 대기", count: stats.reviewRequiredTickets, href: "/tickets?status=answer_pending&ai_review=yes", tone: "text-warning" },
+    { label: "긴급 우선순위 문의", count: stats.urgentTickets, href: "/tickets?priority=urgent", tone: "text-danger" },
+    ...(isAdmin ? [{ label: "담당자 없는 답변 대기", count: stats.unassignedActiveTickets, href: "/tickets?status=answer_pending&assignee=unassigned", tone: "text-warning" }] : []),
   ];
   return (
     <div className="grid gap-5">
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="문의 처리 지표">
-        {metrics.map(metric => <Link key={metric.label} href={metric.href} className="rounded-xl transition-shadow hover:ring-2 hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_p.font-semibold]:text-3xl [&_p.font-semibold]:leading-10"><SignalCard label={metric.label} value={`${metric.value}건`} description={metric.detail} icon={metric.icon} tone={metric.tone} /></Link>)}
+        {metrics.map(metric => <Link key={metric.label} href={metric.href} className="rounded-xl transition-shadow hover:ring-2 hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><SignalCard size="lg" label={metric.label} value={`${metric.value}건`} description={metric.detail} icon={metric.icon} tone={metric.tone} /></Link>)}
       </div>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
         <section aria-label="응답할 문의" className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
@@ -379,7 +310,10 @@ export function OperationsPreview({
           {isAdmin ? <AssigneeManagementPanel isAdmin items={stats.assigneeWorkload} /> : <p className="px-2 text-xs leading-6 text-muted-foreground">모든 지표와 문의는 현재 본인에게 배정된 범위입니다. 새 배정과 고객 메시지는 알림에서 확인할 수 있습니다.</p>}
         </aside>
       </div>
-      <details className="group rounded-xl border border-border bg-card"><summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl p-5 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"><span>문의 분포 <span className="ml-2 text-xs font-normal text-muted-foreground">상태 · 문의 유형</span></span><ArrowUpRight className="size-4 transition-transform group-open:rotate-90" aria-hidden="true" /></summary><div className="grid gap-4 border-t border-border p-4 md:grid-cols-2"><DistributionPanel description="전체 문의의 답변 상태별 비율입니다." items={stats.statusDistribution} title="답변 상태 분포" /><DistributionPanel description="문의 유형별 접수 비중입니다." items={stats.categoryDistribution} title="카테고리 분포" /></div></details>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <TicketTrendChart items={stats.dailyTrend} scopeLabel={isAdmin ? "날짜별 새 문의와 지원팀이 보낸 고객 답변 수입니다." : "내게 배정된 새 문의와 내가 보낸 고객 답변 수입니다."} />
+        <DistributionPanel stats={stats} />
+      </div>
     </div>
   );
 }
