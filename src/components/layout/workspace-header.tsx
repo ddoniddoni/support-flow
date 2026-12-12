@@ -1,22 +1,6 @@
 "use client";
 
-import {
-  Activity,
-  Clock3,
-  BookOpen,
-  ThumbsUp,
-  BarChart3,
-  Inbox,
-  LayoutDashboard,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Headset,
-  Plus,
-  ShieldAlert,
-  UsersRound,
-  Workflow,
-  type LucideIcon,
-} from "lucide-react";
+import { Activity, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { NotificationBell } from "@/features/notifications/notification-bell";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -26,9 +10,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import { cn } from "@/lib/utils";
+import { dispatchWorkspaceCommand } from "@/lib/workspace-commands";
 import { roleLabels } from "@/lib/domain-labels";
 import type { Tables } from "@/types/database";
 import { ThemeToggle } from "./theme-toggle";
+import { getNavGroups, type NavItem } from "./workspace-nav";
 import {
   sidebarCookieName,
   sidebarStorageKey,
@@ -41,68 +27,8 @@ type WorkspaceHeaderProps = {
   profile: Pick<Tables<"profiles">, "id" | "email" | "name" | "role">;
 };
 
-type NavItem = {
-  href: string;
-  icon: LucideIcon;
-  label: string;
-  match?: (pathname: string) => boolean;
-};
-
-type NavGroup = {
-  label: string;
-  items: NavItem[];
-};
-
 const sidebarActionButtonClass =
   "border-sidebar-border bg-transparent text-sidebar-foreground shadow-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:border-sidebar-border dark:bg-transparent dark:text-sidebar-foreground dark:hover:bg-sidebar-accent";
-
-const inboxMatch = (pathname: string) =>
-  pathname === "/tickets" ||
-  (pathname.startsWith("/tickets/") &&
-    pathname !== "/tickets/new" &&
-    !pathname.startsWith("/tickets/ai-review"));
-
-function getNavGroups(role: Tables<"profiles">["role"]): NavGroup[] {
-  if (role === "customer") {
-    return [{
-      label: "문의",
-      items: [
-        { href: "/tickets", icon: Inbox, label: "내 문의", match: inboxMatch },
-        { href: "/tickets/new", icon: Plus, label: "문의 등록", match: (pathname) => pathname === "/tickets/new" },
-      ],
-    }];
-  }
-
-  const isAdmin = role === "admin";
-  const work: NavItem[] = [
-    { href: "/dashboard", icon: LayoutDashboard, label: isAdmin ? "운영 현황" : "내 처리 현황", match: (pathname) => pathname === "/dashboard" },
-    { href: "/tickets", icon: Inbox, label: isAdmin ? "문의함" : "내 배정 문의", match: inboxMatch },
-    { href: "/tickets/ai-review", icon: ShieldAlert, label: "AI 검토", match: (pathname) => pathname.startsWith("/tickets/ai-review") },
-  ];
-  const insights: NavItem[] = [
-    { href: "/reports", icon: BarChart3, label: "리포트", match: (pathname) => pathname === "/reports" },
-  ];
-  const settings: NavItem[] = [];
-
-  if (isAdmin) {
-    insights.push(
-      { href: "/admin/feedback", icon: ThumbsUp, label: "고객 만족도" },
-      { href: "/admin/agents", icon: Headset, label: "상담원 현황", match: (pathname) => pathname.startsWith("/admin/agents") },
-    );
-    settings.push(
-      { href: "/admin/response-policy", icon: Clock3, label: "응답 목표" },
-      { href: "/admin/templates", icon: BookOpen, label: "답변 템플릿" },
-      { href: "/admin/users", icon: UsersRound, label: "사용자 관리", match: (pathname) => pathname.startsWith("/admin/users") },
-    );
-  }
-  settings.push({ href: "/settings/rules", icon: Workflow, label: "운영 규칙", match: (pathname) => pathname.startsWith("/settings") });
-
-  return [
-    { label: "업무", items: work },
-    { label: "분석", items: insights },
-    { label: "설정", items: settings },
-  ];
-}
 
 function getWorkspaceHomeHref(role: Tables<"profiles">["role"]) {
   return role === "customer" ? "/tickets/new" : role === "agent" ? "/tickets" : "/dashboard";
@@ -365,7 +291,26 @@ export function WorkspaceHeader({
           </div>
         ) : null}
 
-        <nav className="mt-5 grid content-start gap-4 overflow-y-auto" aria-label="워크스페이스 메뉴">
+        <button
+          type="button"
+          onClick={() => dispatchWorkspaceCommand({ type: "open-palette" })}
+          aria-label="문의·메뉴 검색 (⌘K)"
+          title="문의·메뉴 검색 (⌘K)"
+          className={cn(
+            "mt-4 flex h-9 items-center gap-2 rounded-md border border-sidebar-border bg-card/60 text-sm text-sidebar-foreground/70 transition-colors hover:bg-card hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-ring",
+            isCompact ? "mx-auto w-9 justify-center" : "px-2.5",
+          )}
+        >
+          <Search className="size-4 shrink-0" aria-hidden="true" />
+          {isCompact ? null : (
+            <>
+              <span className="flex-1 text-left">검색 · 이동</span>
+              <kbd className="rounded border border-sidebar-border px-1 font-mono text-[11px]">⌘K</kbd>
+            </>
+          )}
+        </button>
+
+        <nav className="mt-4 grid content-start gap-4 overflow-y-auto" aria-label="워크스페이스 메뉴">
           {navGroups.map((group, index) => (
             <div key={group.label} className="grid gap-0.5">
               {isCompact ? (
@@ -425,6 +370,16 @@ export function WorkspaceHeader({
         <div className="flex items-center justify-between gap-3">
           <WorkspaceLogo href={workspaceHomeHref} mode="expanded" />
           <div className="flex shrink-0 items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className={sidebarActionButtonClass}
+              aria-label="문의·메뉴 검색"
+              onClick={() => dispatchWorkspaceCommand({ type: "open-palette" })}
+            >
+              <Search className="size-4" aria-hidden="true" />
+            </Button>
             <NotificationBell profileId={profile.id} compact />
             <ThemeToggle className={sidebarActionButtonClass} />
             <LogoutButton className={sidebarActionButtonClass} showLabel={false} size="icon" />

@@ -58,6 +58,22 @@ test.describe("agent", () => {
     await expect(page.getByRole("tab", { name: /^AI/ })).toBeVisible();
   });
 
+  test("moves around with the command palette and shortcuts", async ({ page }) => {
+    await page.keyboard.press("ControlOrMeta+k");
+    const input = page.getByRole("combobox", { name: /문의 번호/ });
+    await expect(input).toBeFocused();
+    await input.fill("AI 검토");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/tickets\/ai-review/);
+
+    await page.goto("/tickets");
+    expect(await openFirstTicket(page), "demo agent should have an assigned ticket").toBe(true);
+    await expect(page.locator("#reply-content")).toBeVisible();
+    await page.locator("h1").click();
+    await page.keyboard.press("n");
+    await expect(page.locator("#internal-note-content")).toBeFocused();
+  });
+
   test("opens the AI review queue", async ({ page }) => {
     await page.goto("/tickets/ai-review");
     await expect(page.getByRole("heading", { level: 1, name: /AI 검토/ })).toBeVisible();

@@ -13,6 +13,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { sentimentLabels, urgencyLabels } from "@/lib/domain-labels";
+import { isShortcutBlocked } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 import type { Tables } from "@/types/database";
 import { aiSentiments, aiUrgencies, type AISentiment, type AIUrgency } from "@/types/domain";
@@ -20,7 +21,7 @@ import { aiSentiments, aiUrgencies, type AISentiment, type AIUrgency } from "@/t
 import type { AIReviewQueueFilters, AIReviewQueueItem } from "../api/get-ai-review-queue";
 import { useAIReviewQueue } from "../hooks/use-ai-review-queue";
 import { formatAIVisibleText } from "../utils/ai-display-text";
-import { AIReviewDetail, isShortcutBlocked, type ReviewDecision } from "./ai-review-detail";
+import { AIReviewDetail, type ReviewDecision } from "./ai-review-detail";
 
 type AIReviewQueueViewProps = {
   profile: Pick<Tables<"profiles">, "id" | "email" | "name" | "role">;
@@ -156,10 +157,10 @@ export function AIReviewQueueView({ profile }: AIReviewQueueViewProps) {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (!isDesktop || isShortcutBlocked(event)) return;
-      const key = event.key.toLowerCase();
-      if (key !== "j" && key !== "k") return;
+      const key = event.code;
+      if (key !== "KeyJ" && key !== "KeyK") return;
       const index = items.findIndex((item) => item.id === selected?.id);
-      const next = items[key === "j" ? index + 1 : index - 1];
+      const next = items[key === "KeyJ" ? index + 1 : index - 1];
       if (!next) return;
       event.preventDefault();
       setSelectedId(next.id);

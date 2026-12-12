@@ -2,12 +2,14 @@
 
 import { AlertCircle } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { EmptyState } from "@/components/common/empty-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
+import { isShortcutBlocked } from "@/lib/keyboard";
+import { useWorkspaceCommand } from "@/lib/workspace-commands";
 import { AttachmentList } from "@/features/attachments/attachment-list";
 import { recordDemoEvent } from "@/features/demo/demo-missions";
 import { CustomerFeedback } from "@/features/feedback/customer-feedback";
@@ -22,7 +24,7 @@ import { CustomerTicketProgress } from "./customer-ticket-progress";
 import { CustomerComposer, TicketComposer, type TicketComposerHandle } from "./ticket-composer";
 import { TicketDetailHeader } from "./ticket-detail-header";
 import { TicketDetailSkeleton } from "./ticket-detail-skeleton";
-import { TicketSidePanel } from "./ticket-side-panel";
+import { TicketSidePanel, type PanelTab } from "./ticket-side-panel";
 import { TicketTimeline } from "./ticket-timeline";
 
 type Profile = Pick<Tables<"profiles">, "id" | "role">;
@@ -37,7 +39,40 @@ function StaffTicketWorkspace({ data, profile }: { data: TicketDetailData & { ti
   const composerRef = useRef<TicketComposerHandle>(null);
   const isDesktop = useIsDesktop();
   const [panelOpen, setPanelOpen] = useState(false);
+  const [panelTab, setPanelTab] = useState<PanelTab>(ticket.ai_needs_review ? "ai" : "work");
   const agentsQuery = useAgents(profile.role === "admin");
+
+  function openPanel(tab: PanelTab, focus?: "status") {
+    setPanelTab(tab);
+    if (!isDesktop) setPanelOpen(true);
+    if (!focus) return;
+    // The tab (and on mobile the sheet) renders after this call; wait a few frames for the field.
+    let frames = 0;
+    const tryFocus = () => {
+      const field = document.getElementById(focus);
+      if (field) field.focus();
+      else if (frames++ < 30) window.requestAnimationFrame(tryFocus);
+    };
+    window.requestAnimationFrame(tryFocus);
+  }
+
+  useWorkspaceCommand((command) => {
+    if (command.type === "compose") composerRef.current?.focus(command.mode);
+    if (command.type === "open-panel") openPanel(command.tab, command.focus);
+  });
+
+  // R / N jump into the composer, like the command palette actions.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (isShortcutBlocked(event)) return;
+      // event.code is the physical key, so this also works with a Korean input method on.
+      if (event.code !== "KeyR" && event.code !== "KeyN") return;
+      event.preventDefault();
+      composerRef.current?.focus(event.code === "KeyR" ? "reply" : "note");
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const latestReplyOrder = Math.max(0, ...data.replies.map((reply) => reply.reply_order));
   const lastStaffReply = data.replies.findLast((reply) => reply.author_role !== "customer");
@@ -73,6 +108,8 @@ function StaffTicketWorkspace({ data, profile }: { data: TicketDetailData & { ti
       hasPublicReply={hasPublicReply}
       latestReplyOrder={latestReplyOrder}
       onUseReplyDraft={insertReplyDraft}
+      tab={panelTab}
+      onTabChange={setPanelTab}
     />
   );
 
