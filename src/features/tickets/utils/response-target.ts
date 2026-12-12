@@ -40,6 +40,7 @@ export function getResponseTarget(ticket: ResponseTicket, now = Date.now()) {
       tone: "done" as const,
       description: "현재 응답 대기가 종료되었습니다.",
       deadline: null,
+      progress: null,
     };
   const calendar = ticket.response_calendar;
   const business =
@@ -71,6 +72,7 @@ export function getResponseTarget(ticket: ResponseTicket, now = Date.now()) {
       tone: "normal" as const,
       description,
       deadline: null,
+      progress: null,
     };
   const overdue = deadline <= now;
   const rawMinutes = business
@@ -88,6 +90,15 @@ export function getResponseTarget(ticket: ResponseTicket, now = Date.now()) {
       : overdue
         ? Math.floor(Math.max(0, -rawMinutes))
         : Math.ceil(Math.max(0, rawMinutes));
+  // Share of the response window already used (0 = just started, 1 = due or overdue).
+  const elapsedShare = overdue
+    ? 1
+    : business && rawMinutes != null
+      ? 1 - rawMinutes / targetMinutes
+      : (now - Date.parse(startedAt)) / (deadline - Date.parse(startedAt));
+  const progress = Number.isFinite(elapsedShare)
+    ? Math.min(1, Math.max(0, elapsedShare))
+    : null;
   const label =
     minutes === null
       ? overdue
@@ -105,5 +116,6 @@ export function getResponseTarget(ticket: ResponseTicket, now = Date.now()) {
         : ("normal" as const),
     description: `${description} · 기한 ${formattedDeadline}${business ? " · 남은 영업시간은 목록 갱신 시 반영" : ""}`,
     deadline: new Date(deadline).toISOString(),
+    progress,
   };
 }

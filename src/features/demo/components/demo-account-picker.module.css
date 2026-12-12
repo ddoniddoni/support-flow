@@ -4,7 +4,7 @@
   border-radius: 12px;
   padding: 17px;
   margin-bottom: 13px;
-  color: #132d4a;
+  color: #1a1d21;
 }
 .heading {
   display: flex;
@@ -22,11 +22,11 @@
   font-size: 9px;
   letter-spacing: 0.07em;
   font-weight: 600;
-  color: #245ee7;
+  color: #2f45b8;
 }
 .intro {
   font-size: 11px;
-  color: #627389;
+  color: #5e646c;
   margin-top: 6px;
   line-height: 1.8;
 }
@@ -60,9 +60,9 @@
 }
 .options button[aria-pressed="true"] {
   background: #e7efff;
-  color: #1f55d4;
-  border-color: #245ee7;
-  box-shadow: 0 0 0 1px #245ee7;
+  color: #26389a;
+  border-color: #2f45b8;
+  box-shadow: 0 0 0 1px #2f45b8;
   font-weight: 600;
 }
 .options button:disabled {
@@ -82,14 +82,14 @@
   line-height: 1.8;
 }
 .selectedDescription strong {
-  color: #245ee7;
+  color: #2f45b8;
   margin-right: 7px;
   font-weight: 500;
 }
 .note {
   border-top: 1px solid #d8e5fc;
   padding-top: 9px;
-  color: #627389;
+  color: #5e646c;
   font-size: 10px;
   line-height: 1.7;
 }

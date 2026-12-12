@@ -3,7 +3,6 @@
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -13,28 +12,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cn } from "@/lib/utils";
-import type { AISentiment, AIUrgency } from "@/types/domain";
 
 import type { AIReviewQueueItem } from "../api/get-ai-review-queue";
 import { formatAIVisibleText } from "../utils/ai-display-text";
 import { AIConfidenceBadge } from "./ai-confidence-badge";
+import { AISentimentChip, AIUrgencyChip } from "@/components/common/domain-badges";
 
 type AIReviewTableProps = {
   items: AIReviewQueueItem[];
-};
-
-const sentimentLabels: Record<AISentiment, string> = {
-  positive: "긍정",
-  neutral: "중립",
-  negative: "부정",
-};
-
-const urgencyLabels: Record<AIUrgency, string> = {
-  low: "낮음",
-  medium: "보통",
-  high: "높음",
-  critical: "긴급 검토",
 };
 
 function formatDateTime(value: string) {
@@ -79,38 +64,6 @@ function getAssigneeLabel(ticket: NonNullable<AIReviewQueueItem["ticket"]>) {
   return ticket.status === "resolved" || ticket.status === "closed"
     ? "담당자 없음"
     : "담당자 필요";
-}
-
-function SentimentBadge({ sentiment }: { sentiment: AISentiment }) {
-  return (
-    <Badge
-      variant="outline"
-      className={cn(
-        sentiment === "negative" && "border-red-200 bg-red-50 text-red-700",
-        sentiment === "neutral" && "border-border bg-muted/60 text-foreground",
-        sentiment === "positive" &&
-          "border-emerald-200 bg-emerald-50 text-emerald-700",
-      )}
-    >
-      {sentimentLabels[sentiment]}
-    </Badge>
-  );
-}
-
-function UrgencyBadge({ urgency }: { urgency: AIUrgency }) {
-  return (
-    <Badge
-      variant="outline"
-      className={cn(
-        urgency === "critical" && "border-red-200 bg-red-50 text-red-700",
-        urgency === "high" && "border-orange-200 bg-orange-50 text-orange-700",
-        urgency === "medium" && "border-sky-200 bg-sky-50 text-sky-700",
-        urgency === "low" && "border-border bg-muted/60 text-muted-foreground",
-      )}
-    >
-      {urgencyLabels[urgency]}
-    </Badge>
-  );
 }
 
 function TicketSummary({ item }: { item: AIReviewQueueItem }) {
@@ -164,8 +117,8 @@ function MobileReviewCard({ item }: { item: AIReviewQueueItem }) {
     <div className="grid gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
       <TicketSummary item={item} />
       <div className="flex flex-wrap gap-2">
-        <SentimentBadge sentiment={item.sentiment} />
-        <UrgencyBadge urgency={item.urgency} />
+        <AISentimentChip sentiment={item.sentiment} />
+        <AIUrgencyChip urgency={item.urgency} />
         <AIConfidenceBadge confidence={item.confidence} />
       </div>
       <p className="line-clamp-3 text-sm leading-6 text-muted-foreground">
@@ -222,8 +175,8 @@ export function AIReviewTable({ items }: AIReviewTableProps) {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1.5">
-                      <SentimentBadge sentiment={item.sentiment} />
-                      <UrgencyBadge urgency={item.urgency} />
+                      <AISentimentChip sentiment={item.sentiment} />
+                      <AIUrgencyChip urgency={item.urgency} />
                       <AIConfidenceBadge confidence={item.confidence} />
                     </div>
                   </TableCell>
