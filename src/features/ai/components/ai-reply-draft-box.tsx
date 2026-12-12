@@ -68,7 +68,7 @@ export function AIReplyDraftBox({
           작성란에 넣기
         </Button>
       </div>
-      {copyError ? <p role="alert" className="text-xs text-red-600 dark:text-red-400">{copyError}</p> : null}
+      {copyError ? <p role="alert" className="text-xs text-danger">{copyError}</p> : null}
       <span className="sr-only" role="status">{copied ? "초안을 복사했습니다." : ""}</span>
       {!canUseDraft && disabledReason ? (
         <p className="text-xs text-muted-foreground">

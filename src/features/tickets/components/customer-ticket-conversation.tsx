@@ -92,7 +92,7 @@ export function CustomerTicketConversation({
                     "min-w-0 scroll-mt-6 rounded-xl border p-4 sm:p-5",
                     isMine
                       ? "border-border bg-muted/25"
-                      : "border-blue-200 bg-blue-50/60 dark:border-blue-900/60 dark:bg-blue-950/25",
+                      : "border-info-line bg-info-soft",
                   )}
                 >
                   <header className="mb-3 flex flex-wrap items-center gap-2.5">
@@ -101,7 +101,7 @@ export function CustomerTicketConversation({
                         "flex size-8 shrink-0 items-center justify-center rounded-full",
                         isMine
                           ? "bg-muted text-muted-foreground"
-                          : "bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-200",
+                          : "bg-info-soft text-info",
                       )}
                       aria-hidden="true"
                     >

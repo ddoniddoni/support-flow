@@ -37,6 +37,7 @@ npm run dev
 - 데모 고객과 `@persona.supportflow.test` 페르소나 고객이 소유한 문의만 지우고, 문의 29건으로 된 시나리오(대화, 내부 메모, 활동 기록, AI 분석·검토, 고객 평가, 응답 기한 임박·초과)를 다시 만듭니다. 일반 가입자의 문의는 건드리지 않습니다.
 - 방문자가 사용자 관리에서 바꾼 데모 계정 역할도 원래대로 되돌립니다. 답변 템플릿과 응답 목표 정책은 유지합니다.
 - 페르소나 계정(고객 8명, 상담원 2명)은 `docs/DEMO_ACCOUNTS.sql`이 만듭니다. 로그인할 수 없는 계정이며, 없으면 모든 문의가 데모 고객·데모 상담원에게 배정됩니다.
+- `docs/DEMO_ACCOUNTS.sql`은 기존 계정을 이메일로 찾아 ID를 그대로 쓰고, `auth.users`의 사용자 메타데이터는 덮어쓰지 않고 이름·역할만 병합합니다. 같은 Supabase 프로젝트의 `auth.users`를 다른 앱과 함께 쓰는 경우에도 다른 키가 지워지지 않습니다.
 - 첨부파일 레코드는 문의와 함께 지워지지만 Storage의 파일은 남습니다. 필요하면 Storage에서 `ticket-attachments` 버킷을 주기적으로 정리합니다.
 - 바로 초기화하려면 SQL 편집기에서 `select supportflow_private.reset_demo_workspace();`를 실행합니다. 실행 내역은 Supabase Cron에서 확인합니다.
 

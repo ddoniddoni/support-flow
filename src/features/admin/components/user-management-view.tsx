@@ -52,8 +52,8 @@ export function UserManagementView({ currentUserId }: { currentUserId: string })
         <div><Badge variant="secondary"><ShieldCheck className="size-3" aria-hidden="true" />관리자 전용</Badge><h1 className="mt-3 text-2xl font-semibold">사용자 관리</h1><p className="mt-2 text-sm text-muted-foreground">계정을 추가하고 고객·상담원·관리자 권한을 관리합니다.</p></div>
         <Button ref={addButton} disabled={adding || !users.data?.canCreate} onClick={() => { setAdding(true); setNotice(""); }}><Plus className="size-4" aria-hidden="true" />사용자 추가</Button>
       </div>
-      {notice ? <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{notice}</p> : null}
-      {users.data && !users.data.canCreate ? <p className="text-sm text-amber-800 dark:text-amber-200">계정 추가 기능의 서버 설정이 필요합니다. 기존 사용자 역할은 변경할 수 있습니다.</p> : null}
+      {notice ? <p role="status" className="text-sm text-success">{notice}</p> : null}
+      {users.data && !users.data.canCreate ? <p className="text-sm text-warning">계정 추가 기능의 서버 설정이 필요합니다. 기존 사용자 역할은 변경할 수 있습니다.</p> : null}
       {adding ? <CreateUserForm onCancel={() => { setAdding(false); addButton.current?.focus(); }} onCreated={() => { setAdding(false); setNotice("사용자를 추가했습니다. 초기 비밀번호를 해당 사용자에게 전달해 주세요."); navigate({ q: "", role: "all", page: 1 }); }} /> : null}
       <section aria-label="사용자 목록" className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="flex flex-wrap items-center gap-3 border-b border-border p-4">
@@ -64,7 +64,7 @@ export function UserManagementView({ currentUserId }: { currentUserId: string })
           <AppSelect aria-label="역할 필터" className="w-full sm:w-36" value={filters.role} options={filterOptions} onValueChange={(value) => navigate({ role: value, page: 1 })} />
         </div>
         {users.isPending ? <div className="grid gap-4 p-5" aria-label="사용자 불러오는 중">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div> : users.isError ? (
-          <div className="p-5"><p role="alert" className="text-sm text-red-600 dark:text-red-400">{users.error.message}</p><Button className="mt-3" variant="outline" onClick={() => void users.refetch()}>다시 시도</Button></div>
+          <div className="p-5"><p role="alert" className="text-sm text-danger">{users.error.message}</p><Button className="mt-3" variant="outline" onClick={() => void users.refetch()}>다시 시도</Button></div>
         ) : users.data?.users.length ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -90,7 +90,7 @@ export function UserManagementView({ currentUserId }: { currentUserId: string })
         {users.data && !users.data.events.length ? <p className="mt-3 text-sm text-muted-foreground">아직 변경 이력이 없습니다.</p> : null}
       </details>
       <ActionDialog open={pendingRole !== null} onClose={() => { if (!changeRole.isPending) setPendingRole(null); }} title="사용자 역할을 변경할까요?" description={pendingRole ? `${pendingRole.user.name} (${pendingRole.user.email}): ${managedRoleLabels[pendingRole.user.role]} → ${managedRoleLabels[pendingRole.role]}. 변경된 역할의 접근 권한이 즉시 적용됩니다.` : ""}>
-        {changeRole.error ? <p role="alert" className="w-full text-sm text-red-600 dark:text-red-400">{changeRole.error.message}</p> : null}
+        {changeRole.error ? <p role="alert" className="w-full text-sm text-danger">{changeRole.error.message}</p> : null}
         <Button disabled={changeRole.isPending} onClick={() => void confirmRole()}>{changeRole.isPending ? "변경 중…" : "역할 변경"}</Button>
       </ActionDialog>
     </div>

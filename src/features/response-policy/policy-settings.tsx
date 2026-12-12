@@ -51,7 +51,7 @@ function SchedulerStatus({ profileId }: { profileId: string }) {
   return (
     <p
       role="status"
-      className={`rounded-lg border p-3 text-sm leading-6 ${healthy ? "border-emerald-500/25 text-emerald-700 dark:text-emerald-300" : "border-amber-500/30 text-amber-700 dark:text-amber-300"}`}
+      className={`rounded-lg border p-3 text-sm leading-6 ${healthy ? "border-success-line text-success" : "border-warning-line text-warning"}`}
     >
       {healthy
         ? "알림 스케줄러 정상 · 매분 확인합니다."
@@ -84,7 +84,7 @@ export function PolicySettings({ profileId }: { profileId: string }) {
       {notice ? (
         <p
           role="status"
-          className="text-sm text-emerald-700 dark:text-emerald-300"
+          className="text-sm text-success"
         >
           {notice}
         </p>
@@ -104,7 +104,7 @@ export function PolicySettings({ profileId }: { profileId: string }) {
         </div>
       ) : query.data ? (
         <>
-          <div className="rounded-lg border border-blue-500/25 bg-blue-500/5 p-4 text-sm leading-6">
+          <div className="rounded-lg border border-info-line bg-info-soft p-4 text-sm leading-6">
             <strong>적용 범위</strong>
             <p>
               시간·휴일·목표 변경은 저장 이후 새로 접수되거나 재개된 응답

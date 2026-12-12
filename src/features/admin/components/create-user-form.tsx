@@ -27,7 +27,7 @@ export function CreateUserForm({ onCreated, onCancel }: { onCreated: () => void;
               <div key={field.key} className="grid gap-2">
                 <Label htmlFor={`new-user-${field.key}`}>{field.label}</Label>
                 <Input id={`new-user-${field.key}`} type={field.type} autoComplete={field.autoComplete} disabled={pending} aria-invalid={Boolean(form.formState.errors[field.key])} aria-describedby={form.formState.errors[field.key] ? `new-user-${field.key}-error` : undefined} {...form.register(field.key)} />
-                {form.formState.errors[field.key] ? <p id={`new-user-${field.key}-error`} role="alert" className="text-xs text-red-600 dark:text-red-400">{form.formState.errors[field.key]?.message}</p> : null}
+                {form.formState.errors[field.key] ? <p id={`new-user-${field.key}-error`} role="alert" className="text-xs text-danger">{form.formState.errors[field.key]?.message}</p> : null}
               </div>
             ))}
             <div className="grid content-start gap-2">
@@ -38,7 +38,7 @@ export function CreateUserForm({ onCreated, onCancel }: { onCreated: () => void;
             </div>
           </div>
           <p className="text-sm leading-6 text-muted-foreground">초기 비밀번호는 12자 이상 설정해 주세요. 계정은 바로 로그인할 수 있으며, 안내 메일은 자동 발송되지 않습니다.</p>
-          {create.error ? <p role="alert" className="text-sm text-red-600 dark:text-red-400">{create.error.message}</p> : null}
+          {create.error ? <p role="alert" className="text-sm text-danger">{create.error.message}</p> : null}
           <FormActions secondaryLabel="취소" onSecondary={onCancel} submitLabel="사용자 추가" pendingLabel="추가 중…" pending={pending} />
         </form>
       </CardContent>
