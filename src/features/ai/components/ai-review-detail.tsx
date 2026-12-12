@@ -9,6 +9,7 @@ import { AISuggestion, AISuggestionChip } from "@/components/common/ai-suggestio
 import { AIConfidenceChip, AISentimentChip, AIUrgencyChip, CategoryBadge, PriorityBadge, StatusBadge } from "@/components/common/domain-badges";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { getCategoryLabel, priorityLabels, statusLabels } from "@/lib/domain-labels";
+import { isShortcutBlocked } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 import type { Tables } from "@/types/database";
 
@@ -19,14 +20,6 @@ import { splitByRiskTerms } from "../utils/ai-review-rules";
 import { CorrectAnalysisForm } from "./ai-assistant-panel";
 
 export type ReviewDecision = "approved" | "corrected" | "rejected";
-
-/** Single-key shortcuts must not fire while someone is typing or a dialog is open. */
-export function isShortcutBlocked(event: KeyboardEvent) {
-  const target = event.target as HTMLElement | null;
-  if (event.metaKey || event.ctrlKey || event.altKey) return true;
-  if (target?.closest("input, textarea, select, [contenteditable='true'], [role='dialog']")) return true;
-  return Boolean(document.querySelector("[role='dialog'][data-open], [role='alertdialog']"));
-}
 
 function Kbd({ children }: { children: ReactNode }) {
   return (
@@ -100,14 +93,15 @@ export function AIReviewDetail({
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (editing || pending || isShortcutBlocked(event)) return;
-      const key = event.key.toLowerCase();
-      if (key === "a") {
+      // Physical keys, so the shortcuts survive a Korean input method.
+      const key = event.code;
+      if (key === "KeyA") {
         event.preventDefault();
         void decide("approved");
-      } else if (key === "e") {
+      } else if (key === "KeyE") {
         event.preventDefault();
         setEditing(true);
-      } else if (key === "x") {
+      } else if (key === "KeyX") {
         event.preventDefault();
         setConfirmReject(true);
       }

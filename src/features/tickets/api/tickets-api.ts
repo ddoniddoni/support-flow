@@ -344,3 +344,18 @@ export async function countTicketViews({ profile, keys }: { profile: Pick<Tables
   );
   return Object.fromEntries(results) as Partial<Record<TicketViewCountKey, number>>;
 }
+
+/**
+ * Quick lookup for the command palette: "SF-0012", "12" or part of a title.
+ * Scoped like listTickets (agents see assigned tickets, customers their own).
+ */
+export async function searchTickets({ profile, term }: { profile: Pick<Tables<"profiles">, "id" | "role">; term: string }) {
+  let query = createSupabaseBrowserClient().from("ticket_workspace").select("id,title,ticket_number,status");
+  if (profile.role === "customer") query = query.eq("customer_id", profile.id);
+  if (profile.role === "agent") query = query.eq("assignee_id", profile.id);
+  const number = /^(?:sf-?)?0*(\d{1,9})$/i.exec(term.trim());
+  query = number ? query.eq("ticket_number", Number(number[1])) : query.ilike("title", `%${term.trim().replace(/[%_]/g, "\\$&")}%`);
+  const { data, error } = await query.order("updated_at", { ascending: false }).limit(6);
+  if (error) throw error;
+  return data ?? [];
+}

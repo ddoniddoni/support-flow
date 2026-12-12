@@ -1,3 +1,4 @@
+import { CommandPalette } from "@/components/common/command-palette";
 import { CustomerHeader } from "@/components/layout/customer-header";
 import { cookies } from "next/headers";
 import type { CSSProperties } from "react";
@@ -38,6 +39,7 @@ export default async function WorkspaceLayout({
           {demoWelcome}
           {children}
         </main>
+        <CommandPalette profile={{ id: profile.id, role: profile.role }} />
       </div>
     );
   }
@@ -62,6 +64,7 @@ export default async function WorkspaceLayout({
       />
       {demoWelcome}
       {children}
+      <CommandPalette profile={{ id: profile.id, role: profile.role }} />
     </main>
   );
 }

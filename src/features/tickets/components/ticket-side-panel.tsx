@@ -2,7 +2,6 @@
 
 import { ClipboardList, Sparkles, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 
 import { StatusBadge } from "@/components/common/domain-badges";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +20,7 @@ import type { TicketDetail } from "../types";
 import { formatDateTime, formatTicketNumber } from "../utils/ticket-detail-format";
 import { TicketOperationsPanel } from "./ticket-operations-panel";
 
-type PanelTab = "work" | "ai" | "customer";
+export type PanelTab = "work" | "ai" | "customer";
 
 const tagLabels: Record<string, string> = {
   "refund-request": "환불 요청",
@@ -129,6 +128,8 @@ export function TicketSidePanel({
   hasPublicReply,
   latestReplyOrder,
   onUseReplyDraft,
+  tab,
+  onTabChange,
   className,
 }: {
   ticket: TicketDetail;
@@ -136,15 +137,15 @@ export function TicketSidePanel({
   hasPublicReply: boolean;
   latestReplyOrder: number;
   onUseReplyDraft: (draft: string) => void;
+  tab: PanelTab;
+  onTabChange: (tab: PanelTab) => void;
   className?: string;
 }) {
   const analysisQuery = useAIAnalysis({ ticketId: ticket.id, profile });
   const outdated = !!analysisQuery.data && isAnalysisOutdated(analysisQuery.data.source_reply_order, latestReplyOrder);
   const needsAttention = Boolean(ticket.ai_needs_review) || outdated;
-  const [tab, setTab] = useState<PanelTab>(ticket.ai_needs_review ? "ai" : "work");
-
   return (
-    <Tabs value={tab} onValueChange={(value) => setTab(value as PanelTab)} className={cn("gap-4", className)}>
+    <Tabs value={tab} onValueChange={(value) => onTabChange(value as PanelTab)} className={cn("gap-4", className)}>
       <TabsList>
         <TabsTab value="work">
           <ClipboardList aria-hidden="true" />처리
