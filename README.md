@@ -142,6 +142,7 @@ npm run typecheck
 npm test
 npm run test:db
 npm run build
+npm run test:e2e   # 데모 계정으로 역할별 핵심 화면 확인(읽기 전용)
 ```
 
 현재 자동화는 적용되는 규칙의 읽기 전용 화면이고, 연동 상태는 관리자용 설정 확인 화면입니다. 이메일, Slack, CRM, 브라우저 푸시는 제공하지 않습니다. 응답 목표는 운영시간·휴일 정책을 기준으로 계산하며, 경고와 초과는 앱 내 알림으로 전달합니다.

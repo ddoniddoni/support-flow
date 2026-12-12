@@ -86,7 +86,10 @@ npm run typecheck
 npm test
 npm run test:db
 npm run build
+npm run test:e2e
 ```
+
+`test:e2e`는 Playwright로 개발 서버(포트 3100)를 띄우고 고객·상담원·관리자 데모 계정의 핵심 화면과 역할별 접근 제한을 확인합니다. `.env.local`의 Supabase와 공개 데모 계정을 사용하며 **읽기만 하므로** 공용 데모 데이터를 바꾸지 않습니다. 이미 띄운 서버를 쓰려면 `E2E_BASE_URL=http://localhost:3000 npm run test:e2e`처럼 지정합니다.
 
 `test:db`는 버전을 고정한 PGlite를 npm 임시 실행 환경에서 사용합니다. 앱의 DB를 추가하거나 원격 Supabase에 연결하지 않습니다. 최초 실행은 다운로드를 위한 네트워크가 필요합니다. PostgreSQL에 최소 Auth 스키마와 역할을 생성한 후 저장소의 SQL과 실제 마이그레이션을 실행합니다.
 

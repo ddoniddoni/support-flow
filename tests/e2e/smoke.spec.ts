@@ -1,0 +1,77 @@
+import { expect, test } from "@playwright/test";
+
+import { openFirstTicket, signInAs } from "./helpers";
+
+test.describe("public pages", () => {
+  test("landing page leads to the demo login", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.goto("/login");
+    await expect(page.getByRole("group", { name: "데모 역할 선택" })).toBeVisible();
+  });
+});
+
+test.describe("customer", () => {
+  test.beforeEach(async ({ page }) => {
+    await signInAs(page, "customer");
+  });
+
+  test("lands on the intake form", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByLabel("제목")).toBeVisible();
+  });
+
+  test("cannot open the AI review queue", async ({ page }) => {
+    await page.goto("/tickets/ai-review");
+    await expect(page.getByText("AI 검토 화면에 접근할 수 없습니다")).toBeVisible();
+  });
+
+  test("never sees AI analysis or internal notes on own tickets", async ({ page }) => {
+    await page.goto("/tickets");
+    if (!(await openFirstTicket(page))) test.skip(true, "demo customer has no tickets");
+
+    const main = page.locator("main");
+    await expect(main).not.toContainText("AI 요약");
+    await expect(main).not.toContainText("내부 메모");
+    await expect(main).not.toContainText("신뢰도");
+  });
+});
+
+test.describe("agent", () => {
+  test.beforeEach(async ({ page }) => {
+    await signInAs(page, "agent");
+  });
+
+  test("works from the assigned inbox and ticket detail", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await openFirstTicket(page), "demo agent should have an assigned ticket").toBe(true);
+    await expect(page.locator("main")).toContainText("내부 메모");
+  });
+
+  test("opens the AI review queue", async ({ page }) => {
+    await page.goto("/tickets/ai-review");
+    await expect(page.getByRole("heading", { level: 1, name: /AI 검토/ })).toBeVisible();
+  });
+});
+
+test.describe("admin", () => {
+  test.beforeEach(async ({ page }) => {
+    await signInAs(page, "admin");
+  });
+
+  test("sees the operations dashboard", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+
+  test("opens a ticket from the inbox", async ({ page }) => {
+    await page.goto("/tickets");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await openFirstTicket(page), "admin inbox should list tickets").toBe(true);
+  });
+
+  test("opens admin-only user management", async ({ page }) => {
+    await page.goto("/admin/users");
+    await expect(page).toHaveURL(/\/admin\/users/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+});
