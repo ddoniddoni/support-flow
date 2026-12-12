@@ -59,9 +59,12 @@ test.describe("agent", () => {
   });
 
   test("moves around with the command palette and shortcuts", async ({ page }) => {
-    await page.keyboard.press("ControlOrMeta+k");
     const input = page.getByRole("combobox", { name: /문의 번호/ });
-    await expect(input).toBeFocused();
+    // The shortcut listener attaches on hydration; retry until the palette answers.
+    await expect(async () => {
+      await page.keyboard.press("ControlOrMeta+k");
+      await expect(input).toBeFocused({ timeout: 1000 });
+    }).toPass({ timeout: 15000 });
     await input.fill("AI 검토");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/tickets\/ai-review/);
@@ -87,6 +90,23 @@ test.describe("admin", () => {
 
   test("sees the operations dashboard", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+
+  test("shows the seven-day trend with a table view", async ({ page }) => {
+    const trend = page.getByRole("region", { name: "최근 7일 접수 · 답변" });
+    await expect(trend).toBeVisible();
+    await expect(page.getByRole("region", { name: "문의 분포" })).toBeVisible();
+
+    await trend.getByRole("button", { name: "표로 보기" }).click();
+    const table = trend.getByRole("table", { name: "최근 7일 날짜별 접수 및 답변 건수" });
+    await expect(table.getByRole("row")).toHaveCount(8);
+    await expect(trend.getByRole("button", { name: "차트로 보기" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("redirects the retired flow board to reports", async ({ page }) => {
+    await page.goto("/flow-board");
+    await expect(page).toHaveURL(/\/reports$/);
+    await expect(page.getByRole("heading", { name: "운영 리포트" })).toBeVisible();
   });
 
   test("opens a ticket from the inbox", async ({ page }) => {

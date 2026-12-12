@@ -1,9 +1,14 @@
 import { collectPages } from "@/lib/data/pagination";
+import { getCategoryLabel } from "@/lib/domain-labels";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import type { Database } from "@/types/database";
 import type { Tables } from "@/types/database";
 import { type AISentiment, type AIUrgency } from "@/types/domain";
 import type { SupabaseClient } from "@supabase/supabase-js";
+
+import { buildDailyTrend, type DailyTrendItem, TREND_DAYS } from "../utils/daily-trend";
+
+export type { DailyTrendItem };
 
 type DashboardProfile = Pick<Tables<"profiles">, "id" | "role">;
 export type DashboardTicketPerson = Pick<
@@ -60,6 +65,10 @@ export type DashboardStats = {
   closedTickets: number;
   urgentTickets: number;
   createdToday: number;
+  createdYesterday: number;
+  answeredToday: number;
+  answeredYesterday: number;
+  dailyTrend: DailyTrendItem[];
   activeTickets: number;
   highUrgencyTickets: number;
   negativeSentimentTickets: number;
@@ -81,18 +90,32 @@ const dashboardStatusLabels: Record<
   closed: "종료",
 };
 
-const categoryLabels: Record<string, string> = {
-  account: "계정",
-  billing: "결제",
-  technical: "기술 지원",
-  product: "제품 문의",
-  other: "기타",
-};
-
 function getTodayStart() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   return today;
+}
+
+/**
+ * Public replies written by the support team in the trend window.
+ * Admins count every staff reply; agents count only the replies they sent.
+ */
+async function listStaffReplyTimes(
+  profile: DashboardProfile,
+  supabase: DashboardSupabaseClient,
+  since: Date,
+) {
+  if (profile.role === "customer") return [];
+  let query = supabase
+    .from("ticket_replies")
+    .select("id, created_at")
+    .eq("is_internal", false)
+    .in("author_role", ["agent", "admin"])
+    .gte("created_at", since.toISOString());
+  if (profile.role === "agent") query = query.eq("author_id", profile.id);
+  query = query.order("created_at", { ascending: true }).order("id", { ascending: true });
+  const replies = await collectPages<{ id: string; created_at: string }>((from, to) => query.range(from, to));
+  return replies.map((reply) => reply.created_at);
 }
 
 function buildDistribution(
@@ -226,6 +249,12 @@ export async function getDashboardStats(
   if (previews.error) throw previews.error;
   const contents = new Map((previews.data ?? []).map(ticket => [ticket.id, ticket.content]));
   const todayStart = getTodayStart();
+  const trendStart = new Date(todayStart);
+  trendStart.setDate(trendStart.getDate() - (TREND_DAYS - 1));
+  const replyTimes = await listStaffReplyTimes(profile, supabase, trendStart);
+  const dailyTrend = buildDailyTrend(tickets.map((ticket) => ticket.created_at), replyTimes, todayStart);
+  const today = dailyTrend[dailyTrend.length - 1];
+  const yesterday = dailyTrend[dailyTrend.length - 2];
 
   return {
     totalTickets: tickets.length,
@@ -242,6 +271,10 @@ export async function getDashboardStats(
     createdToday: tickets.filter(
       (ticket) => new Date(ticket.created_at) >= todayStart,
     ).length,
+    createdYesterday: yesterday?.created ?? 0,
+    answeredToday: today?.answered ?? 0,
+    answeredYesterday: yesterday?.answered ?? 0,
+    dailyTrend,
     activeTickets: activeTickets.length,
     highUrgencyTickets: activeTickets.filter(
       (ticket) =>
@@ -267,7 +300,7 @@ export async function getDashboardStats(
       tickets,
       getCategoryKeys(tickets),
       (ticket) => ticket.category,
-      (key) => categoryLabels[key] ?? key,
+      getCategoryLabel,
     ),
     assigneeWorkload: buildAssigneeWorkload(activeTickets),
     recentTickets: recent.map(ticket => ({...ticket, content: contents.get(ticket.id)?.slice(0, 180)})),

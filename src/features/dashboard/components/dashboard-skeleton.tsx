@@ -17,7 +17,10 @@ export function DashboardSkeleton() {
         </div>
         <div className="rounded-xl border border-border bg-card p-5"><Skeleton className="h-5 w-28" /><Skeleton className="mt-4 h-32 w-full" /></div>
       </div>
-      <Skeleton className="h-16 w-full rounded-xl" />
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="rounded-xl border border-border bg-card p-5"><Skeleton className="h-5 w-40" /><Skeleton className="mt-4 h-4 w-48" /><Skeleton className="mt-4 h-56 w-full" /></div>
+        <div className="rounded-xl border border-border bg-card p-5"><Skeleton className="h-5 w-24" /><div className="mt-5 grid gap-4">{Array.from({ length: 5 }, (_, index) => <Skeleton key={index} className="h-8 w-full" />)}</div></div>
+      </div>
     </div>
   );
 }

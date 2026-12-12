@@ -102,8 +102,9 @@
   --border: #dcdfd8;
   --input: #cdd1c9;
   --ring: #6f83d8;
+  /* Series 1-2 validated for CVD separation and contrast on Paper (dataviz validate_palette). */
   --chart-1: #2f45b8;
-  --chart-2: #8a9099;
+  --chart-2: #1b9aa8;
   --chart-3: #2f7a57;
   --chart-4: #b7791f;
   --chart-5: #c2410c;
@@ -161,8 +162,9 @@
   --border: #2a2e33;
   --input: #353a40;
   --ring: #8ea2f0;
-  --chart-1: #8ea2f0;
-  --chart-2: #6b7178;
+  /* #8ea2f0 is too light for marks on #181b1e; step down for the dark band. */
+  --chart-1: #6f86e6;
+  --chart-2: #2fb0bd;
   --chart-3: #5cc291;
   --chart-4: #e3a948;
   --chart-5: #fb8a4c;
