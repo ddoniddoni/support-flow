@@ -48,6 +48,16 @@ test.describe("agent", () => {
     await expect(page.locator("main")).toContainText("내부 메모");
   });
 
+  test("switches the composer between customer reply and internal note", async ({ page }) => {
+    expect(await openFirstTicket(page), "demo agent should have an assigned ticket").toBe(true);
+    await expect(page.getByRole("heading", { name: "처리 기록" })).toBeVisible();
+    await expect(page.locator("#reply-content")).toBeVisible();
+    await page.getByRole("tab", { name: /내부 메모/ }).click();
+    await expect(page.locator("#internal-note-content")).toBeVisible();
+    await expect(page.locator("#reply-content")).toBeHidden();
+    await expect(page.getByRole("tab", { name: /^AI/ })).toBeVisible();
+  });
+
   test("opens the AI review queue", async ({ page }) => {
     await page.goto("/tickets/ai-review");
     await expect(page.getByRole("heading", { level: 1, name: /AI 검토/ })).toBeVisible();

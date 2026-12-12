@@ -90,29 +90,10 @@ function AIPanelSkeleton() {
 }
 
 function AIReviewStateBadge({ analysis }: { analysis: TicketAIAnalysis }) {
-  if (analysis.review_decision === "rejected") return <Badge variant="secondary">검토 제외</Badge>;
-  if (analysis.review_decision === "approved" || analysis.review_decision === "corrected") {
-    return <Badge variant="outline">검토 완료</Badge>;
-  }
-  if (analysis.needs_review) {
-    return (
-      <Badge
-        variant="outline"
-        className="border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200"
-      >
-        검토 필요
-      </Badge>
-    );
-  }
-
-  return (
-    <Badge
-      variant="outline"
-      className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300"
-    >
-      자동 분류 완료
-    </Badge>
-  );
+  if (analysis.review_decision === "rejected") return <Badge variant="neutral">검토 제외</Badge>;
+  if (analysis.review_decision === "approved" || analysis.review_decision === "corrected") return <Badge variant="success">확인 완료</Badge>;
+  if (analysis.needs_review) return <Badge variant="warning">검토 필요</Badge>;
+  return <Badge variant="ai">확인 전</Badge>;
 }
 
 function CorrectAnalysisForm({
@@ -319,13 +300,13 @@ export function AIAssistantPanel({
 
   return (
     <Card className="gap-4 rounded-none bg-transparent py-0 shadow-none ring-0">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[13px] leading-5 text-muted-foreground">AI 제안 · 고객에게 공개되지 않습니다</p>
         {analysis ? <AIReviewStateBadge analysis={analysis} /> : null}
       </div>
       <CardContent className="grid gap-5 px-0">
-        {outdated ? <div role="status" className="rounded-xl border border-amber-300/40 bg-amber-500/10 p-4 text-sm leading-6">
-          <p className="font-semibold text-amber-700 dark:text-amber-200">분석 업데이트 필요</p>
+        {outdated ? <div role="status" className="rounded-lg border border-warning-line bg-warning-soft p-4 text-sm leading-6">
+          <p className="font-semibold text-warning">분석 업데이트 필요</p>
           <p className="mt-1 text-muted-foreground">새 공개 메시지가 있어 기존 분석과 초안이 최신 대화를 반영하지 않습니다.</p>
           <Button type="button" className="mt-3" size="sm" disabled={pending} onClick={() => void runAnalysis(true)}>{analyzeTicket.isPending ? "분석 중…" : "최신 대화로 재분석"}</Button>
         </div> : null}
@@ -355,13 +336,13 @@ export function AIAssistantPanel({
         {analysis ? (
           <>
             {analysis.needs_review ? (
-              <div className="rounded-xl border border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/60 px-4 py-4 text-sm leading-6 text-amber-900 dark:border-[#51442f] dark:border-l-[#cfaa65] dark:bg-[#29252a] dark:text-[#e2c68f]">
+              <div className="rounded-lg border border-warning-line bg-warning-soft px-4 py-3 text-sm leading-6 text-warning">
                 <div className="flex gap-2">
                   <ShieldAlert className="mt-0.5 size-4" aria-hidden="true" />
                   <div>
                     <p className="font-medium">AI 검토가 필요합니다.</p>
                     {analysis.escalation_reason ? (
-                      <p className="mt-1 text-amber-800 dark:text-[#c6bca9]">
+                      <p className="mt-1 text-foreground/80">
                         {formatAIVisibleText(analysis.escalation_reason)}
                       </p>
                     ) : null}
@@ -405,9 +386,9 @@ export function AIAssistantPanel({
           ) : !isEditing ? (
             <>
               {!outdated && (analysis.review_decision === "approved" || analysis.review_decision === "corrected") ? (
-                <p className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-300"><Check className="size-4" aria-hidden="true" />상담원 검토 완료</p>
+                <p className="flex items-center gap-2 text-sm text-success"><Check className="size-4" aria-hidden="true" />상담원 검토 완료</p>
               ) : analysis.review_decision !== "rejected" ? (
-                <Button type="button" size="sm" variant="outline" className="border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-[#414b63] dark:text-[#c4cde6] dark:hover:bg-[#252e43]" disabled={pending || outdated} onClick={() => void review("approved")}>
+                <Button type="button" size="sm" variant="outline" disabled={pending || outdated} onClick={() => void review("approved")}>
                   <Check className="size-4" aria-hidden="true" />{reviewAnalysis.isPending ? "처리 중…" : "AI 분석 검토 완료"}
                 </Button>
               ) : null}

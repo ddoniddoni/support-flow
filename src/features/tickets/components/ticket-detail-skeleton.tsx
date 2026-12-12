@@ -23,7 +23,7 @@ export function TicketDetailSkeleton({
       <div
         className={cn(
           "grid gap-6",
-          !isCustomer && "xl:grid-cols-[minmax(0,1fr)_320px]",
+          !isCustomer && "xl:grid-cols-[minmax(0,1fr)_380px]",
         )}
       >
         <Card className="rounded-lg">
