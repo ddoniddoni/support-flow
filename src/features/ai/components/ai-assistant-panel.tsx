@@ -96,14 +96,17 @@ function AIReviewStateBadge({ analysis }: { analysis: TicketAIAnalysis }) {
   return <Badge variant="ai">확인 전</Badge>;
 }
 
-function CorrectAnalysisForm({
+export function CorrectAnalysisForm({
   analysis,
   profile,
   onCancel,
+  onSaved,
 }: {
   analysis: TicketAIAnalysis;
   profile: Pick<Tables<"profiles">, "id" | "role">;
   onCancel: () => void;
+  /** Called after the correction is stored; defaults to onCancel. */
+  onSaved?: () => void;
 }) {
   const [formError, setFormError] = useState<string | null>(null);
   const reviewAnalysis = useReviewAIAnalysis();
@@ -131,7 +134,7 @@ function CorrectAnalysisForm({
         ticketId: analysis.ticket_id,
         profile,
         decision: "corrected",
-        note: input.note || "티켓 상세에서 AI 분석을 수정했습니다.",
+        note: input.note || "AI 분석을 수정했습니다.",
         correction: {
           summary: input.summary,
           reason: input.reason,
@@ -142,7 +145,7 @@ function CorrectAnalysisForm({
             input.suggestedStatus === "none" ? null : input.suggestedStatus,
         },
       });
-      onCancel();
+      (onSaved ?? onCancel)();
     } catch (error) {
       setFormError(getErrorMessage(error));
     }
