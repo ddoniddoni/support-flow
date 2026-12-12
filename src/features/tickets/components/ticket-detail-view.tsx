@@ -8,6 +8,7 @@ import { SignalCard } from "@/components/common/signal-card";
 import { TicketReadReceipt } from "@/features/notifications/ticket-read-receipt";
 import { EmptyState } from "@/components/common/empty-state";
 import { Badge } from "@/components/ui/badge";
+import { PriorityBadge, StatusBadge } from "@/components/common/domain-badges";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -289,42 +290,6 @@ function getTicketTags(ticket: TicketDetail) {
   ];
 
   return Array.from(new Set(tags)).slice(0, 6);
-}
-
-function StatusBadge({ status }: { status: TicketStatus }) {
-  return (
-    <Badge
-      variant="outline"
-      className={cn(
-        status === "open" && "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-300",
-        status === "in_progress" &&
-          "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-300",
-        status === "resolved" &&
-          "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300",
-        status === "closed" &&
-          "border-border bg-muted text-muted-foreground",
-      )}
-    >
-      {statusLabels[status]}
-    </Badge>
-  );
-}
-
-function PriorityBadge({ priority }: { priority: TicketPriority }) {
-  return (
-    <Badge
-      variant="outline"
-      className={cn(
-        priority === "urgent" && "border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300",
-        priority === "high" && "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-800 dark:bg-orange-950/30 dark:text-orange-300",
-        priority === "medium" && "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950/30 dark:text-sky-300",
-        priority === "low" &&
-          "border-border bg-muted/60 text-muted-foreground",
-      )}
-    >
-      {priorityLabels[priority]}
-    </Badge>
-  );
 }
 
 function ReplyList({

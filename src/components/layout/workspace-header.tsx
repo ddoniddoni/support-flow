@@ -10,7 +10,7 @@ import {
   LayoutDashboard,
   PanelLeftClose,
   PanelLeftOpen,
-  Plug,
+  Headset,
   Plus,
   ShieldAlert,
   UsersRound,
@@ -26,6 +26,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import { cn } from "@/lib/utils";
+import { roleLabels } from "@/lib/domain-labels";
 import type { Tables } from "@/types/database";
 import { ThemeToggle } from "./theme-toggle";
 import {
@@ -47,94 +48,60 @@ type NavItem = {
   match?: (pathname: string) => boolean;
 };
 
-const roleLabels: Record<Tables<"profiles">["role"], string> = {
-  customer: "고객",
-  agent: "상담원",
-  admin: "관리자",
+type NavGroup = {
+  label: string;
+  items: NavItem[];
 };
 
 const sidebarActionButtonClass =
-  "border-sidebar-border bg-sidebar-accent/60 text-sidebar-foreground shadow-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:border-sidebar-border dark:bg-sidebar-accent/60 dark:text-sidebar-foreground dark:hover:bg-sidebar-accent";
+  "border-sidebar-border bg-transparent text-sidebar-foreground shadow-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:border-sidebar-border dark:bg-transparent dark:text-sidebar-foreground dark:hover:bg-sidebar-accent";
 
-function getNavItems(role: Tables<"profiles">["role"]): NavItem[] {
-  const items: NavItem[] = [
-    {
-      href: "/tickets",
-      icon: Inbox,
-      label: role === "agent" ? "내 배정 문의" : "문의함",
-      match: (pathname) =>
-        pathname === "/tickets" ||
-        (pathname.startsWith("/tickets/") &&
-          pathname !== "/tickets/new" &&
-          !pathname.startsWith("/tickets/ai-review")),
-    },
-  ];
+const inboxMatch = (pathname: string) =>
+  pathname === "/tickets" ||
+  (pathname.startsWith("/tickets/") &&
+    pathname !== "/tickets/new" &&
+    !pathname.startsWith("/tickets/ai-review"));
 
+function getNavGroups(role: Tables<"profiles">["role"]): NavGroup[] {
   if (role === "customer") {
-    items.push({
-      href: "/tickets/new",
-      icon: Plus,
-      label: "문의 등록",
-      match: (pathname) => pathname === "/tickets/new",
-    });
-    return items;
+    return [{
+      label: "문의",
+      items: [
+        { href: "/tickets", icon: Inbox, label: "내 문의", match: inboxMatch },
+        { href: "/tickets/new", icon: Plus, label: "문의 등록", match: (pathname) => pathname === "/tickets/new" },
+      ],
+    }];
   }
 
-  items.unshift({
-    href: "/dashboard",
-    icon: LayoutDashboard,
-    label: role === "agent" ? "내 처리 현황" : "운영 현황",
-    match: (pathname) => pathname === "/dashboard",
-  });
+  const isAdmin = role === "admin";
+  const work: NavItem[] = [
+    { href: "/dashboard", icon: LayoutDashboard, label: isAdmin ? "운영 현황" : "내 처리 현황", match: (pathname) => pathname === "/dashboard" },
+    { href: "/tickets", icon: Inbox, label: isAdmin ? "문의함" : "내 배정 문의", match: inboxMatch },
+    { href: "/tickets/ai-review", icon: ShieldAlert, label: "AI 검토", match: (pathname) => pathname.startsWith("/tickets/ai-review") },
+  ];
+  const insights: NavItem[] = [
+    { href: "/reports", icon: BarChart3, label: "리포트", match: (pathname) => pathname === "/reports" },
+  ];
+  const settings: NavItem[] = [];
 
-  items.push({
-    href: "/tickets/ai-review",
-    icon: ShieldAlert,
-    label: "AI 검토",
-    match: (pathname) => pathname.startsWith("/tickets/ai-review"),
-  });
-
-  items.push({
-    href: "/automations",
-    icon: Workflow,
-    label: "자동화",
-    match: (pathname) => pathname === "/automations",
-  });
-
-  items.push({
-    href: "/reports",
-    icon: BarChart3,
-    label: "리포트",
-    match: (pathname) => pathname === "/reports",
-  });
-
-
-
-  if (role === "admin") {
-    items.push({ href: "/admin/response-policy", icon: Clock3, label: "응답 목표 설정" });
-    items.push({ href: "/admin/templates", icon: BookOpen, label: "답변 템플릿" });
-    items.push({ href: "/admin/feedback", icon: ThumbsUp, label: "고객 만족도" });
-  items.push({
-    href: "/settings/integrations",
-    icon: Plug,
-    label: "연동 상태",
-    match: (pathname) => pathname.startsWith("/settings"),
-  });
-    items.push({
-      href: "/admin/users",
-      icon: UsersRound,
-      label: "사용자 관리",
-      match: (pathname) => pathname.startsWith("/admin/users"),
-    });
-    items.push({
-      href: "/admin/agents",
-      icon: UsersRound,
-      label: "상담원 현황",
-      match: (pathname) => pathname.startsWith("/admin/agents"),
-    });
+  if (isAdmin) {
+    insights.push(
+      { href: "/admin/feedback", icon: ThumbsUp, label: "고객 만족도" },
+      { href: "/admin/agents", icon: Headset, label: "상담원 현황", match: (pathname) => pathname.startsWith("/admin/agents") },
+    );
+    settings.push(
+      { href: "/admin/response-policy", icon: Clock3, label: "응답 목표" },
+      { href: "/admin/templates", icon: BookOpen, label: "답변 템플릿" },
+      { href: "/admin/users", icon: UsersRound, label: "사용자 관리", match: (pathname) => pathname.startsWith("/admin/users") },
+    );
   }
+  settings.push({ href: "/settings/rules", icon: Workflow, label: "운영 규칙", match: (pathname) => pathname.startsWith("/settings") });
 
-  return items;
+  return [
+    { label: "업무", items: work },
+    { label: "분석", items: insights },
+    { label: "설정", items: settings },
+  ];
 }
 
 function getWorkspaceHomeHref(role: Tables<"profiles">["role"]) {
@@ -167,8 +134,8 @@ function WorkspaceLogo({
         <span className="block truncate text-sm font-semibold text-sidebar-foreground">
           SupportFlow
         </span>
-        <span className="block truncate text-xs text-sidebar-foreground/55">
-          CS Operations
+        <span className="block truncate text-xs text-sidebar-foreground/60">
+          지원팀 워크스페이스
         </span>
       </span>
     </Link>
@@ -191,15 +158,16 @@ function NavLink({
   return (
     <Link
       className={cn(
-        "flex h-9 items-center gap-2 rounded-md px-2.5 text-sm font-medium text-sidebar-foreground/72 transition-[background-color,color] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/35",
+        "flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm font-medium text-sidebar-foreground/80 transition-[background-color,color,box-shadow] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/35",
         isCompact && "justify-center px-0",
-        isActive && "bg-sidebar-accent text-sidebar-accent-foreground",
+        isActive && "bg-card text-foreground shadow-xs ring-1 ring-sidebar-border dark:bg-sidebar-accent dark:text-sidebar-accent-foreground dark:ring-0",
       )}
+      aria-current={isActive ? "page" : undefined}
       href={item.href}
       title={isCompact ? item.label : undefined}
       aria-label={isCompact ? item.label : undefined}
     >
-      <Icon className="size-4" aria-hidden="true" />
+      <Icon className={cn("size-4 shrink-0", isActive ? "text-primary" : "text-sidebar-foreground/60")} aria-hidden="true" />
       <span className={cn("truncate", isCompact && "sr-only")}>
         {item.label}
       </span>
@@ -220,9 +188,10 @@ function MobileNavLink({
   return (
     <Link
       className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-sidebar-foreground/72 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/35",
-        isActive && "bg-sidebar-accent text-sidebar-accent-foreground",
+        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/35",
+        isActive && "bg-card text-foreground shadow-xs ring-1 ring-sidebar-border dark:bg-sidebar-accent dark:text-sidebar-accent-foreground dark:ring-0",
       )}
+      aria-current={isActive ? "page" : undefined}
       href={item.href}
     >
       <Icon className="size-3.5" aria-hidden="true" />
@@ -241,7 +210,7 @@ function ProfileBlock({
   if (mode === "compact") {
     return (
       <div
-        className="flex size-9 items-center justify-center rounded-md border border-sidebar-border bg-sidebar-accent/60 text-xs font-semibold text-sidebar-foreground"
+        className="flex size-9 items-center justify-center rounded-md border border-sidebar-border bg-card text-xs font-semibold text-sidebar-foreground dark:bg-sidebar-accent"
         title={`${profile.name} · ${roleLabels[profile.role]}`}
       >
         {profile.name.slice(0, 1)}
@@ -250,16 +219,16 @@ function ProfileBlock({
   }
 
   return (
-    <div className="min-w-0 rounded-md border border-sidebar-border bg-sidebar-accent/60 p-2.5">
+    <div className="min-w-0 rounded-md border border-sidebar-border bg-card p-2.5 dark:bg-sidebar-accent">
       <div className="flex items-center justify-between gap-2">
         <p className="min-w-0 truncate text-sm font-medium text-sidebar-foreground">
           {profile.name}
         </p>
-        <Badge className="border-sidebar-border bg-transparent text-sidebar-foreground/80">
+        <Badge variant="neutral">
           {roleLabels[profile.role]}
         </Badge>
       </div>
-      <p className="mt-1 truncate text-xs text-sidebar-foreground/55">
+      <p className="mt-1 truncate text-xs text-sidebar-foreground/60">
         {profile.email}
       </p>
     </div>
@@ -330,7 +299,8 @@ export function WorkspaceHeader({
   profile,
 }: WorkspaceHeaderProps) {
   const pathname = usePathname();
-  const navItems = getNavItems(profile.role);
+  const navGroups = getNavGroups(profile.role);
+  const navItems = navGroups.flatMap((group) => group.items);
   const workspaceHomeHref = getWorkspaceHomeHref(profile.role);
   // Match the server-rendered layout on the first client render.
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>(initialSidebarMode);
@@ -395,14 +365,23 @@ export function WorkspaceHeader({
           </div>
         ) : null}
 
-        <nav className="mt-6 grid gap-1" aria-label="워크스페이스 메뉴">
-          {navItems.map((item) => (
-            <NavLink
-              item={item}
-              key={item.href}
-              mode={sidebarMode}
-              pathname={pathname}
-            />
+        <nav className="mt-5 grid content-start gap-4 overflow-y-auto" aria-label="워크스페이스 메뉴">
+          {navGroups.map((group, index) => (
+            <div key={group.label} className="grid gap-0.5">
+              {isCompact ? (
+                index > 0 ? <span className="mx-auto mb-1 h-px w-6 bg-sidebar-border" aria-hidden="true" /> : null
+              ) : (
+                <p className="px-2.5 pb-1 text-xs font-medium text-sidebar-foreground/55">{group.label}</p>
+              )}
+              {group.items.map((item) => (
+                <NavLink
+                  item={item}
+                  key={item.href}
+                  mode={sidebarMode}
+                  pathname={pathname}
+                />
+              ))}
+            </div>
           ))}
         </nav>
 

@@ -1,14 +1,14 @@
 .home {
-  --home-ink: #132d4a;
-  --home-blue: #245ee7;
+  --home-ink: #1a1d21;
+  --home-blue: #2f45b8;
   --home-ice: #eff5ff;
-  --home-muted: #5b6d82;
-  --home-line: #dce5ef;
+  --home-muted: #5e646c;
+  --home-line: #dcdfd8;
   --home-teal: #087c70;
   color-scheme: light;
   background: #fff;
   color: var(--home-ink);
-  font-family: var(--font-rubik), var(--font-noto-sans-kr), sans-serif;
+  font-family: var(--font-plex-kr), sans-serif;
   line-height: 1.6;
 }
 .home * {
@@ -29,7 +29,7 @@
 .home h1,
 .home h2,
 .home h3 {
-  font-family: var(--font-display), var(--font-noto-sans-kr), sans-serif;
+  font-family: var(--font-plex-kr), sans-serif;
   word-break: keep-all;
   text-wrap: balance;
 }
@@ -76,7 +76,7 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-plex-kr), sans-serif;
   font-size: 23px;
   font-weight: 700;
   letter-spacing: -0.8px;
