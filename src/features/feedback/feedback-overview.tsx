@@ -1,8 +1,13 @@
 "use client";
 import Link from "next/link";
+import { formatDateTime } from "@/lib/format-date";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ThumbsUp, MessageCircle, ClipboardCheck } from "lucide-react";
+import { EmptyState } from "@/components/common/empty-state";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader, PageShell } from "@/components/common/page-header";
 import { SignalCard } from "@/components/common/signal-card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AppSelect } from "@/components/ui/app-select";
@@ -26,28 +31,17 @@ export function FeedbackOverview({ profileId }: { profileId: string }) {
     router.push(`/admin/feedback?${next}`);
   }
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 sm:px-6">
-      <header>
-        <p className="mb-2 text-sm font-medium text-primary">상담 품질</p>
-        <h1 className="text-2xl font-semibold">고객 만족도</h1>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          답변별 누적 평가를 확인합니다. 미해결 평가의 설명은 해당 문의의
-          대화에도 기록됩니다.
-        </p>
-      </header>
+    <PageShell>
+      <PageHeader
+        title="고객 만족도"
+        description="고객이 남긴 답변 평가입니다. 미해결 평가의 설명은 해당 문의의 대화에도 기록됩니다."
+      />
       {stats.isLoading ? (
-        <div
-          className="h-28 animate-pulse rounded-xl bg-muted"
-          role="status"
-          aria-label="평가 통계 불러오는 중"
-        />
-      ) : stats.isError ? (
-        <div role="alert">
-          <p>평가 통계를 불러오지 못했습니다.</p>
-          <Button variant="outline" onClick={() => void stats.refetch()}>
-            통계 다시 시도
-          </Button>
+        <div className="grid gap-3 sm:grid-cols-3" role="status" aria-label="평가 통계 불러오는 중">
+          {Array.from({ length: 3 }, (_, index) => <Skeleton key={index} className="h-28 rounded-xl" />)}
         </div>
+      ) : stats.isError ? (
+        <ErrorState title="평가 통계를 불러오지 못했습니다." onRetry={() => void stats.refetch()} retrying={stats.isFetching} />
       ) : stats.data ? (
         <div className="grid gap-3 sm:grid-cols-3">
           <SignalCard
@@ -95,25 +89,16 @@ export function FeedbackOverview({ profileId }: { profileId: string }) {
         </div>
       </div>
       {list.isLoading ? (
-        <div
-          role="status"
-          className="h-48 animate-pulse rounded-xl bg-muted"
-          aria-label="평가 목록 불러오는 중"
-        />
+        <div className="grid gap-3" role="status" aria-label="평가 목록 불러오는 중">
+          {Array.from({ length: 3 }, (_, index) => <Skeleton key={index} className="h-36 rounded-xl" />)}
+        </div>
       ) : list.isError ? (
-        <div role="alert">
-          <p>평가 내역을 불러오지 못했습니다.</p>
-          <Button variant="outline" onClick={() => void list.refetch()}>
-            목록 다시 시도
-          </Button>
-        </div>
+        <ErrorState title="평가 내역을 불러오지 못했습니다." onRetry={() => void list.refetch()} retrying={list.isFetching} />
       ) : !list.data?.items.length ? (
-        <div className="rounded-xl border border-dashed p-10 text-center">
-          <p className="font-medium">표시할 평가가 없습니다.</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            고객이 답변을 평가하면 이곳에서 확인할 수 있습니다.
-          </p>
-        </div>
+        <EmptyState
+          title={rating === "all" ? "아직 받은 평가가 없습니다" : "조건에 맞는 평가가 없습니다"}
+          description={rating === "all" ? "고객이 답변을 평가하면 이곳에 쌓입니다." : "평가 필터를 전체 평가로 바꿔 보세요."}
+        />
       ) : (
         <div className="grid gap-3">
           {list.data.items.map((item) => (
@@ -144,37 +129,25 @@ export function FeedbackOverview({ profileId }: { profileId: string }) {
           </Button>
         </div>
       ) : null}
-    </div>
+    </PageShell>
   );
 }
 
 type FeedbackItem = NonNullable<
   ReturnType<typeof useFeedbackOverview>["list"]["data"]
 >["items"][number];
-const feedbackDate = new Intl.DateTimeFormat("ko-KR", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Seoul",
-});
 function FeedbackEntry({ item }: { item: FeedbackItem }) {
   return (
     <article className="rounded-xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Badge
-          variant="outline"
-          className={
-            item.helpful
-              ? "border-success-line text-success"
-              : "border-warning-line text-warning"
-          }
-        >
+        <Badge variant={item.helpful ? "success" : "warning"}>
           {item.helpful ? "도움이 됐어요" : "미해결 평가"}
         </Badge>
         <time
-          className="text-xs text-muted-foreground"
+          className="font-mono text-xs text-muted-foreground tabular-nums"
           dateTime={item.created_at}
         >
-          {feedbackDate.format(new Date(item.created_at))}
+          {formatDateTime(item.created_at)}
         </time>
       </div>
       <Link

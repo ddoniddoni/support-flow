@@ -6,6 +6,7 @@ import {
   Send,
   TicketPlus,
 } from "lucide-react";
+import { formatShortDateTime } from "@/lib/format-date";
 import Link from "next/link";
 
 import { AISentimentChip, AIUrgencyChip, CategoryBadge } from "@/components/common/domain-badges";
@@ -64,7 +65,6 @@ function AIStatusBadges({ ticket }: { ticket: DashboardTicket }) {
   );
 }
 
-const receivedAtFormatter = new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 function PriorityQueueItem({ href, ticket, showAssignee }: {
   href: string;
@@ -79,7 +79,7 @@ function PriorityQueueItem({ href, ticket, showAssignee }: {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
             <span className="font-medium text-foreground">{customerName} <span className="ml-1 font-normal text-muted-foreground">고객 문의</span></span>
-            <time dateTime={ticket.created_at} className="text-muted-foreground">접수 {receivedAtFormatter.format(new Date(ticket.created_at))}</time>
+            <time dateTime={ticket.created_at} className="text-muted-foreground">접수 <span className="font-mono tabular-nums">{formatShortDateTime(ticket.created_at)}</span></time>
           </div>
           <h3 className="mt-2 line-clamp-2 break-words text-base font-semibold leading-7 text-foreground group-hover:text-primary">{ticket.title}</h3>
           {ticket.content ? <p className="mt-1 line-clamp-2 whitespace-pre-line break-words text-sm leading-6 text-muted-foreground">{ticket.content}</p> : null}

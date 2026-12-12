@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { formatDateTime } from "@/lib/format-date";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Clock3, Bell, CalendarDays } from "lucide-react";
@@ -9,6 +10,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { ActionDialog } from "@/components/common/action-dialog";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader, PageShell } from "@/components/common/page-header";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import { messageOf } from "@/lib/error-message";
 import {
   useResponsePolicy,
@@ -29,19 +34,19 @@ function SchedulerStatus({ profileId }: { profileId: string }) {
   if (query.isPending)
     return (
       <p role="status" className="text-sm text-muted-foreground">
-        알림 스케줄러 상태를 확인하는 중…
+        알림 스케줄러 확인 중…
       </p>
     );
   if (query.isError)
     return (
-      <div role="alert" className="text-sm">
-        <p>알림 스케줄러 상태를 확인하지 못했습니다.</p>
+      <div role="alert" className="flex items-center gap-2 text-sm text-danger">
+        <span>알림 스케줄러 상태를 확인하지 못했습니다.</span>
         <Button
           variant="outline"
           size="sm"
           onClick={() => void query.refetch()}
         >
-          상태 다시 확인
+          다시 확인
         </Button>
       </div>
     );
@@ -51,14 +56,15 @@ function SchedulerStatus({ profileId }: { profileId: string }) {
   return (
     <p
       role="status"
-      className={`rounded-lg border p-3 text-sm leading-6 ${healthy ? "border-success-line text-success" : "border-warning-line text-warning"}`}
+      className={cn("grid gap-0.5 text-sm sm:text-right", healthy ? "text-success" : "text-warning")}
     >
-      {healthy
-        ? "알림 스케줄러 정상 · 매분 확인합니다."
-        : "알림 스케줄러 확인 필요 · 최근 3분 이내 실행 기록이 없습니다."}
+      <span className="inline-flex items-center gap-1.5 sm:justify-end">
+        <span aria-hidden="true" className={cn("size-2 rounded-full", healthy ? "bg-success" : "bg-warning")} />
+        {healthy ? "지연 알림 정상 작동 · 매분 확인" : "지연 알림 확인 필요 · 최근 3분 이내 실행 기록 없음"}
+      </span>
       {last ? (
-        <span className="block text-xs">
-          마지막 정상 실행: {new Date(last).toLocaleString("ko-KR")}
+        <span className="text-xs text-muted-foreground">
+          마지막 실행 <span className="font-mono tabular-nums">{formatDateTime(last)}</span>
         </span>
       ) : null}
     </p>
@@ -72,15 +78,13 @@ export function PolicySettings({ profileId }: { profileId: string }) {
   } | null>(null);
   const [notice, setNotice] = useState("");
   return (
-    <div className="mx-auto grid max-w-4xl gap-6 px-4 py-8 sm:px-6">
-      <header>
-        <p className="mb-2 text-sm font-medium text-primary">상담 운영 기준</p>
-        <h1 className="text-2xl font-semibold">응답 목표 설정</h1>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          문의마다 약속한 응답 기한을 일관되게 계산하고 지연을 알립니다.
-        </p>
-      </header>
-      <SchedulerStatus profileId={profileId} />
+    <PageShell>
+      <PageHeader
+        title="응답 목표"
+        description="우선순위별로 고객에게 첫 답변을 보낼 기한을 정합니다. 기한이 다가오거나 지나면 담당자와 관리자에게 알립니다."
+        actions={<SchedulerStatus profileId={profileId} />}
+      />
+      <div className="grid max-w-4xl gap-6">
       {notice ? (
         <p
           role="status"
@@ -90,28 +94,11 @@ export function PolicySettings({ profileId }: { profileId: string }) {
         </p>
       ) : null}
       {query.isLoading ? (
-        <div
-          role="status"
-          className="h-64 animate-pulse rounded-xl bg-muted"
-          aria-label="정책 불러오는 중"
-        />
+        <Skeleton role="status" aria-label="정책 불러오는 중" className="h-64 rounded-xl" />
       ) : query.isError ? (
-        <div role="alert">
-          <p>응답 정책을 불러오지 못했습니다.</p>
-          <Button variant="outline" onClick={() => void query.refetch()}>
-            다시 시도
-          </Button>
-        </div>
+        <ErrorState title="응답 정책을 불러오지 못했습니다." onRetry={() => void query.refetch()} retrying={query.isFetching} />
       ) : query.data ? (
         <>
-          <div className="rounded-lg border border-info-line bg-info-soft p-4 text-sm leading-6">
-            <strong>적용 범위</strong>
-            <p>
-              시간·휴일·목표 변경은 저장 이후 새로 접수되거나 재개된 응답
-              대기부터 적용합니다. 이미 대기 중인 문의의 기한은 유지합니다. 알림
-              켜기·끄기는 즉시 적용합니다.
-            </p>
-          </div>
           {editing ? (
             <PolicyEditor
               key={editing.policy.id}
@@ -135,9 +122,13 @@ export function PolicySettings({ profileId }: { profileId: string }) {
               }}
             />
           )}
+          <p className="text-sm leading-6 text-muted-foreground">
+            변경한 목표는 저장한 뒤 새로 접수되거나 다시 열린 문의부터 적용합니다. 이미 기다리는 문의의 기한은 그대로이고, 알림 켜기·끄기는 바로 적용합니다.
+          </p>
         </>
       ) : null}
-    </div>
+      </div>
+    </PageShell>
   );
 }
 function PolicySummary({
@@ -174,7 +165,7 @@ function PolicySummary({
           <div key={key} className="rounded-lg bg-muted/40 p-3">
             <dt className="text-sm text-muted-foreground">{label}</dt>
             <dd className="mt-1 text-xl font-semibold">
-              {policy.targets[key] / 60}
+              <span className="font-mono tabular-nums">{policy.targets[key] / 60}</span>
               <span className="ml-1 text-sm font-normal">시간</span>
             </dd>
           </div>
@@ -303,7 +294,7 @@ function PolicyEditor({
                     <label className="col-span-2 flex items-center gap-2 text-sm sm:col-span-1">
                       <input
                         type="checkbox"
-                        className="size-4 accent-blue-500"
+                        className="size-4 accent-primary"
                         {...register(`days.${index}.enabled`)}
                       />
                       {weekdays[index]}
@@ -386,7 +377,7 @@ function PolicyEditor({
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
-              className="size-4 accent-blue-500"
+              className="size-4 accent-primary"
               {...register("alertsEnabled")}
             />
             응답 지연 알림 사용

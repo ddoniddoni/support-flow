@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { PageHeader, PageShell } from "@/components/common/page-header";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -78,18 +79,21 @@ export function OperationsRulesView({
   ];
 
   return (
-    <div className="mx-auto grid max-w-[1100px] gap-8 px-3 py-5 sm:px-4 lg:px-6">
-      <header>
-        <h1 className="text-xl font-semibold">운영 규칙</h1>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
-          문의가 들어오고 처리되는 동안 자동으로 적용되는 규칙입니다. 규칙은 표시와 분류만 하고,
-          고객에게 보내는 답변과 담당자·우선순위 변경은 항상 사람이 결정합니다.
-        </p>
-      </header>
+    <PageShell>
+      <PageHeader
+        title="운영 규칙"
+        description="문의가 들어오고 처리되는 동안 자동으로 적용되는 규칙입니다. 규칙은 표시와 분류만 하고, 고객에게 보내는 답변과 담당자·우선순위 변경은 항상 사람이 결정합니다."
+        actions={
+          <Link href="/tickets/ai-review" className={buttonVariants({ variant: "outline" })}>
+            AI 검토 대상 보기 <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        }
+      />
+      <div className="grid max-w-5xl gap-8">
 
       <section aria-labelledby="rules-heading" className="grid gap-3">
         <h2 id="rules-heading" className="text-sm font-semibold text-muted-foreground">업무 규칙</h2>
-        <ol className="divide-y rounded-lg border bg-card">
+        <ol className="divide-y rounded-xl border bg-card">
           {rules.map((rule) => (
             <li key={rule.name} className="grid gap-3 p-4 sm:grid-cols-[9rem_1fr_7rem] sm:items-start sm:gap-5 sm:p-5">
               <p className="font-medium">{rule.name}</p>
@@ -102,17 +106,12 @@ export function OperationsRulesView({
             </li>
           ))}
         </ol>
-        <div>
-          <Link href="/tickets/ai-review" className={buttonVariants({ variant: "outline", size: "sm" })}>
-            AI 검토 대상 보기
-          </Link>
-        </div>
       </section>
 
       {canViewServiceSettings ? (
         <section aria-labelledby="services-heading" className="grid gap-3">
           <h2 id="services-heading" className="text-sm font-semibold text-muted-foreground">서비스 설정</h2>
-          <div className="divide-y rounded-lg border bg-card">
+          <div className="divide-y rounded-xl border bg-card">
             {services.map((service) => (
               <div key={service.name} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6 sm:p-5">
                 <div>
@@ -128,6 +127,7 @@ export function OperationsRulesView({
           </p>
         </section>
       ) : null}
-    </div>
+      </div>
+    </PageShell>
   );
 }

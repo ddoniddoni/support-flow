@@ -1,14 +1,17 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { formatDate, formatDateTime } from "@/lib/format-date";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus, Search, ShieldCheck } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppSelect } from "@/components/ui/app-select";
 import { ActionDialog } from "@/components/common/action-dialog";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader, PageShell } from "@/components/common/page-header";
+import { SearchBox } from "@/components/common/search-box";
 import type { Role } from "@/types/domain";
 import { managedRoleLabels, userListSchema } from "../schemas/user-management-schema";
 import { useManagedUsers, useUserManagementMutations } from "../hooks/use-user-management";
@@ -17,7 +20,6 @@ import { CreateUserForm } from "./create-user-form";
 
 const roleOptions = Object.entries(managedRoleLabels).map(([value, label]) => ({ value: value as Role, label }));
 const filterOptions = [{ value: "all", label: "전체 역할" }, ...roleOptions];
-function formatDate(value: string) { return new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)); }
 
 export function UserManagementView({ currentUserId }: { currentUserId: string }) {
   const router = useRouter();
@@ -47,24 +49,22 @@ export function UserManagementView({ currentUserId }: { currentUserId: string })
     } catch { /* Keep the dialog open and show the server error. */ }
   }
   return (
-    <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div><Badge variant="secondary"><ShieldCheck className="size-3" aria-hidden="true" />관리자 전용</Badge><h1 className="mt-3 text-2xl font-semibold">사용자 관리</h1><p className="mt-2 text-sm text-muted-foreground">계정을 추가하고 고객·상담원·관리자 권한을 관리합니다.</p></div>
-        <Button ref={addButton} disabled={adding || !users.data?.canCreate} onClick={() => { setAdding(true); setNotice(""); }}><Plus className="size-4" aria-hidden="true" />사용자 추가</Button>
-      </div>
+    <PageShell>
+      <PageHeader
+        title="사용자 관리"
+        description="계정을 추가하고 고객·상담원·관리자 역할을 지정합니다. 바꾼 역할의 접근 권한은 바로 적용됩니다."
+        actions={<Button ref={addButton} disabled={adding || !users.data?.canCreate} onClick={() => { setAdding(true); setNotice(""); }}><Plus className="size-4" aria-hidden="true" />사용자 추가</Button>}
+      />
       {notice ? <p role="status" className="text-sm text-success">{notice}</p> : null}
       {users.data && !users.data.canCreate ? <p className="text-sm text-warning">계정 추가 기능의 서버 설정이 필요합니다. 기존 사용자 역할은 변경할 수 있습니다.</p> : null}
       {adding ? <CreateUserForm onCancel={() => { setAdding(false); addButton.current?.focus(); }} onCreated={() => { setAdding(false); setNotice("사용자를 추가했습니다. 초기 비밀번호를 해당 사용자에게 전달해 주세요."); navigate({ q: "", role: "all", page: 1 }); }} /> : null}
       <section aria-label="사용자 목록" className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="flex flex-wrap items-center gap-3 border-b border-border p-4">
-          <form key={filters.q} className="flex w-full min-w-0 gap-2 sm:w-auto sm:flex-1" onSubmit={(event) => { event.preventDefault(); navigate({ q: String(new FormData(event.currentTarget).get("q") ?? "").trim(), page: 1 }); }}>
-            <Input aria-label="이름 또는 이메일 검색" name="q" defaultValue={filters.q} placeholder="이름 또는 이메일 검색…" maxLength={100} className="min-w-0 max-w-sm" />
-            <Button type="submit" variant="outline"><Search className="size-4" aria-hidden="true" />검색</Button>
-          </form>
+          <SearchBox label="이름 또는 이메일 검색" placeholder="이름 또는 이메일로 검색" value={filters.q} onSearch={(value) => navigate({ q: value.slice(0, 100), page: 1 })} />
           <AppSelect aria-label="역할 필터" className="w-full sm:w-36" value={filters.role} options={filterOptions} onValueChange={(value) => navigate({ role: value, page: 1 })} />
         </div>
-        {users.isPending ? <div className="grid gap-4 p-5" aria-label="사용자 불러오는 중">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div> : users.isError ? (
-          <div className="p-5"><p role="alert" className="text-sm text-danger">{users.error.message}</p><Button className="mt-3" variant="outline" onClick={() => void users.refetch()}>다시 시도</Button></div>
+        {users.isPending ? <div className="grid gap-4 p-5" role="status" aria-label="사용자 불러오는 중">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div> : users.isError ? (
+          <div className="p-4"><ErrorState title="사용자 목록을 불러오지 못했습니다." description={users.error.message} onRetry={() => void users.refetch()} retrying={users.isFetching} /></div>
         ) : users.data?.users.length ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -75,24 +75,24 @@ export function UserManagementView({ currentUserId }: { currentUserId: string })
                   <td className="px-5 py-4">{user.id === currentUserId ? <Badge variant="outline">관리자 · 본인</Badge> : (
                     <AppSelect aria-label={`${user.name} 역할`} className="min-w-28" value={user.role} options={roleOptions} disabled={changeRole.isPending} onValueChange={(role) => { if (role !== user.role) { changeRole.reset(); setPendingRole({ user, role }); } }} />
                   )}</td>
-                  <td className="whitespace-nowrap px-5 py-4 text-[13px] text-muted-foreground">{formatDate(user.created_at)}</td>
+                  <td className="whitespace-nowrap px-5 py-4 font-mono text-[13px] text-muted-foreground tabular-nums">{formatDate(user.created_at)}</td>
                 </tr>
               ))}</tbody>
             </table>
           </div>
         ) : <p className="px-5 py-12 text-center text-sm text-muted-foreground">검색 조건에 맞는 사용자가 없습니다.</p>}
-        {users.data ? <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-sm text-muted-foreground"><span>총 {users.data.total}명 · {filters.page}페이지</span><div className="flex gap-2"><Button variant="outline" disabled={filters.page <= 1} onClick={() => navigate({ page: filters.page - 1 })}>이전</Button><Button variant="outline" disabled={filters.page * 20 >= users.data.total} onClick={() => navigate({ page: filters.page + 1 })}>다음</Button></div></div> : null}
+        {users.data ? <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-sm text-muted-foreground"><span>총 <span className="font-mono tabular-nums">{users.data.total}</span>명 · <span className="font-mono tabular-nums">{filters.page}</span>페이지</span><div className="flex gap-2"><Button variant="outline" disabled={filters.page <= 1} onClick={() => navigate({ page: filters.page - 1 })}>이전</Button><Button variant="outline" disabled={filters.page * 20 >= users.data.total} onClick={() => navigate({ page: filters.page + 1 })}>다음</Button></div></div> : null}
       </section>
       <p className="text-sm leading-6 text-muted-foreground">고객은 본인 문의만, 상담원은 배정된 문의를, 관리자는 전체 운영과 사용자 관리를 이용합니다. 본인 역할은 변경할 수 없으며, 상담원의 역할 변경 전에는 배정된 문의를 이관해야 합니다.</p>
       <details className="rounded-xl border border-border bg-card p-5">
         <summary className="cursor-pointer font-medium focus-visible:outline-2 focus-visible:outline-ring">최근 사용자 관리 이력</summary>
-        <ul className="mt-4 grid gap-3">{users.data?.events.map((event) => <li key={event.id} className="border-t border-border pt-3 text-sm"><p className="break-words font-medium">{event.target_email} · {event.action === "user_created" ? "계정 추가" : "역할 변경"}</p><p className="mt-1 text-muted-foreground">{event.previous_role ? `${managedRoleLabels[event.previous_role]} → ` : ""}{managedRoleLabels[event.next_role]} · {formatDate(event.created_at)}</p><p className="mt-1 text-xs text-muted-foreground" title={event.actor_id ?? ""}>처리 관리자: {event.actor_id === currentUserId ? "나" : event.actor_id ?? "삭제된 계정"}</p></li>)}</ul>
+        <ul className="mt-4 grid gap-3">{users.data?.events.map((event) => <li key={event.id} className="border-t border-border pt-3 text-sm"><p className="break-words font-medium">{event.target_email} · {event.action === "user_created" ? "계정 추가" : "역할 변경"}</p><p className="mt-1 text-muted-foreground">{event.previous_role ? `${managedRoleLabels[event.previous_role]} → ` : ""}{managedRoleLabels[event.next_role]} · {formatDateTime(event.created_at)}</p><p className="mt-1 text-xs text-muted-foreground" title={event.actor_id ?? ""}>처리 관리자: {event.actor_id === currentUserId ? "나" : event.actor_id ?? "삭제된 계정"}</p></li>)}</ul>
         {users.data && !users.data.events.length ? <p className="mt-3 text-sm text-muted-foreground">아직 변경 이력이 없습니다.</p> : null}
       </details>
       <ActionDialog open={pendingRole !== null} onClose={() => { if (!changeRole.isPending) setPendingRole(null); }} title="사용자 역할을 변경할까요?" description={pendingRole ? `${pendingRole.user.name} (${pendingRole.user.email}): ${managedRoleLabels[pendingRole.user.role]} → ${managedRoleLabels[pendingRole.role]}. 변경된 역할의 접근 권한이 즉시 적용됩니다.` : ""}>
         {changeRole.error ? <p role="alert" className="w-full text-sm text-danger">{changeRole.error.message}</p> : null}
         <Button disabled={changeRole.isPending} onClick={() => void confirmRole()}>{changeRole.isPending ? "변경 중…" : "역할 변경"}</Button>
       </ActionDialog>
-    </div>
+    </PageShell>
   );
 }

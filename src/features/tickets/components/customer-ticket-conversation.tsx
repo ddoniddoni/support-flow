@@ -1,6 +1,7 @@
 "use client";
 
 import { Headphones, MessageSquareText, UserRound } from "lucide-react";
+import { formatTime } from "@/lib/format-date";
 import { AttachmentList } from "@/features/attachments/attachment-list";
 import type { Attachment } from "@/features/attachments/validation";
 import { cn } from "@/lib/utils";
@@ -10,11 +11,6 @@ const dayFormat = new Intl.DateTimeFormat("ko-KR", {
   year: "numeric",
   month: "long",
   day: "numeric",
-  timeZone: "Asia/Seoul",
-});
-const timeFormat = new Intl.DateTimeFormat("ko-KR", {
-  hour: "numeric",
-  minute: "2-digit",
   timeZone: "Asia/Seoul",
 });
 
@@ -118,7 +114,7 @@ export function CustomerTicketConversation({
                       dateTime={reply.created_at}
                       className="ml-auto text-xs text-muted-foreground"
                     >
-                      {timeFormat.format(new Date(reply.created_at))}
+                      {formatTime(reply.created_at)}
                     </time>
                   </header>
                   <p className="whitespace-pre-wrap break-words text-base leading-8 text-foreground [overflow-wrap:anywhere]">

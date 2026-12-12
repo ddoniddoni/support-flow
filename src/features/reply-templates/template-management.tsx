@@ -1,11 +1,17 @@
 "use client";
 import { useState } from "react";
+import { formatDate } from "@/lib/format-date";
 import { messageOf } from "@/lib/error-message";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, BookOpen, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { ActionDialog } from "@/components/common/action-dialog";
+import { EmptyState } from "@/components/common/empty-state";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader, PageShell } from "@/components/common/page-header";
+import { SearchBox } from "@/components/common/search-box";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,10 +25,6 @@ import {
   type ReplyTemplate,
 } from "./hooks";
 
-const templateDate = new Intl.DateTimeFormat("ko-KR", {
-  dateStyle: "medium",
-  timeZone: "Asia/Seoul",
-});
 
 function TemplateEditor({
   id,
@@ -114,7 +116,7 @@ function TemplateEditor({
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
-              className="size-4 accent-blue-500"
+              className="size-4 accent-primary"
               disabled={mutation.isPending}
               {...register("isActive")}
             />
@@ -164,52 +166,31 @@ export function TemplateManagement({ profileId }: { profileId: string }) {
     router.push(`/admin/templates?${next}`);
   }
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-8 sm:px-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="mb-2 text-sm font-medium text-primary">팀 공용 자료</p>
-          <h1 className="text-2xl font-semibold">답변 템플릿</h1>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            자주 쓰는 안내를 관리합니다. 상담원이 선택한 후 상황에 맞게 수정해
-            전송합니다.
-          </p>
-        </div>
-        <Button
-          onClick={() => {
-            setNotice("");
-            setEditor({ id: crypto.randomUUID() });
-          }}
-        >
-          <Plus className="size-4" />새 템플릿
-        </Button>
-      </header>
-      <div className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-[1fr_180px]">
-        <form
-          className="flex gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            navigate({
-              search: String(
-                new FormData(event.currentTarget).get("search") ?? "",
-              ),
-              page: "1",
-            });
-          }}
-        >
-          <Input
-            key={search}
-            aria-label="템플릿 제목 검색"
-            name="search"
-            defaultValue={search}
-            placeholder="템플릿 제목으로 검색"
-          />
-          <Button type="submit" variant="outline">
-            <Search className="size-4" />
-            검색
+    <PageShell>
+      <PageHeader
+        title="답변 템플릿"
+        description="자주 쓰는 안내 문구입니다. 상담원은 답변 작성창에서 템플릿을 불러와 상황에 맞게 고쳐 보냅니다."
+        actions={
+          <Button
+            onClick={() => {
+              setNotice("");
+              setEditor({ id: crypto.randomUUID() });
+            }}
+          >
+            <Plus className="size-4" aria-hidden="true" />새 템플릿
           </Button>
-        </form>
+        }
+      />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <SearchBox
+          label="템플릿 제목 검색"
+          placeholder="템플릿 제목으로 검색"
+          value={search}
+          onSearch={(value) => navigate({ search: value, page: "1" })}
+        />
         <AppSelect
           aria-label="템플릿 상태"
+          className="w-full sm:w-40"
           value={status}
           onValueChange={(value) => navigate({ status: value, page: "1" })}
           options={[
@@ -228,28 +209,18 @@ export function TemplateManagement({ profileId }: { profileId: string }) {
         </p>
       ) : null}
       {query.isLoading ? (
-        <div
-          role="status"
-          className="h-48 animate-pulse rounded-xl bg-muted"
-          aria-label="템플릿 불러오는 중"
-        />
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label="템플릿 불러오는 중">
+          {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-48 rounded-xl" />)}
+        </div>
       ) : query.isError ? (
-        <div role="alert" className="rounded-xl border p-5">
-          <p>템플릿을 불러오지 못했습니다.</p>
-          <Button variant="outline" onClick={() => void query.refetch()}>
-            다시 시도
-          </Button>
-        </div>
+        <ErrorState title="템플릿을 불러오지 못했습니다." onRetry={() => void query.refetch()} retrying={query.isFetching} />
       ) : !query.data?.items.length ? (
-        <div className="rounded-xl border border-dashed p-10 text-center">
-          <BookOpen className="mx-auto mb-3 size-8 text-muted-foreground" />
-          <p className="font-medium">표시할 템플릿이 없습니다.</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            검색 조건을 바꾸거나 새 템플릿을 등록해 주세요.
-          </p>
-        </div>
+        <EmptyState
+          title={search || status !== "all" ? "조건에 맞는 템플릿이 없습니다" : "아직 템플릿이 없습니다"}
+          description={search || status !== "all" ? "검색어를 지우거나 상태를 전체로 바꿔 보세요." : "자주 보내는 안내를 새 템플릿으로 등록하면 상담원이 답변 작성창에서 불러올 수 있습니다."}
+        />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {query.data.items.map((item) => (
             <article
               key={item.id}
@@ -257,7 +228,7 @@ export function TemplateManagement({ profileId }: { profileId: string }) {
             >
               <div className="flex items-center justify-between gap-2">
                 <Badge variant="outline">{item.category}</Badge>
-                <Badge variant={item.is_active ? "secondary" : "outline"}>
+                <Badge variant={item.is_active ? "success" : "neutral"}>
                   {item.is_active ? "사용 중" : "비활성"}
                 </Badge>
               </div>
@@ -267,7 +238,7 @@ export function TemplateManagement({ profileId }: { profileId: string }) {
               </p>
               <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3">
                 <span className="text-xs text-muted-foreground">
-                  최근 수정 {templateDate.format(new Date(item.updated_at))}
+                  최근 수정 <span className="font-mono tabular-nums">{formatDate(item.updated_at)}</span>
                 </span>
                 <Button
                   variant="outline"
@@ -320,6 +291,6 @@ export function TemplateManagement({ profileId }: { profileId: string }) {
           }}
         />
       ) : null}
-    </div>
+    </PageShell>
   );
 }
