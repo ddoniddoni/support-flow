@@ -5,9 +5,32 @@ import { openFirstTicket, signInAs } from "./helpers";
 test.describe("public pages", () => {
   test("landing page leads to the demo login", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("답장은 사람이 보냅니다");
     await page.goto("/login");
     await expect(page.getByRole("group", { name: "데모 역할 선택" })).toBeVisible();
+  });
+
+  test("hero workbench only sends a draft after a person confirms it", async ({ page }) => {
+    await page.goto("/");
+    const bench = page.getByRole("figure", { name: "문의 작업대 미리 체험" });
+    await expect(bench.getByText("AI 제안", { exact: true })).toBeVisible();
+    await expect(bench.getByRole("button", { name: "고객에게 보내기" })).toHaveCount(0);
+
+    await bench.getByRole("button", { name: "확인하기" }).click();
+    await expect(bench.getByText("확인됨 · 김상담")).toBeVisible();
+    // Focus stays on the single action button so the flow works from the keyboard.
+    await expect(bench.getByRole("button", { name: "고객에게 보내기" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(bench.getByText("AI 초안 · 상담원 확인 후 전송")).toBeVisible();
+    await expect(bench.getByText("답변 완료")).toBeVisible();
+  });
+
+  test("role cards open the login with that demo account selected", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "상담원으로 체험하기" }).click();
+    await expect(page).toHaveURL(/\/login\?demo=agent/);
+    await expect(page.getByRole("button", { name: "상담원 데모 계정 선택" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByLabel("이메일")).toHaveValue("agent@test.com");
   });
 });
 

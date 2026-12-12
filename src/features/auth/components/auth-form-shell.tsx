@@ -1,10 +1,4 @@
-import {
-  Activity,
-  ArrowLeft,
-  CheckCheck,
-  MessageSquareText,
-  Sparkles,
-} from "lucide-react";
+import { Activity, ArrowLeft, EyeOff, RotateCcw, Sparkles } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "./auth.module.css";
@@ -16,6 +10,24 @@ type AuthFormShellProps = {
   footerHref: string;
   footerLinkText: string;
 };
+/** Facts a demo visitor needs before signing in. */
+const demoFacts = [
+  {
+    icon: RotateCcw,
+    title: "매일 04:00에 처음 상태로",
+    text: "공용 데모 데이터는 매일 새벽 초기화됩니다. 마음껏 눌러 보세요.",
+  },
+  {
+    icon: Sparkles,
+    title: "규칙 기반 AI 데모 모드",
+    text: "외부 언어 모델 대신 정해진 규칙으로 분석해, 같은 문의에는 같은 결과가 나옵니다.",
+  },
+  {
+    icon: EyeOff,
+    title: "고객에게는 답장만",
+    text: "AI 분석과 내부 메모는 고객 계정에서 보이지 않습니다.",
+  },
+];
 export function AuthFormShell({
   title,
   description,
@@ -29,55 +41,35 @@ export function AuthFormShell({
       <aside className={styles.story} aria-label="SupportFlow 소개">
         <Link href="/" className={styles.brand} aria-label="SupportFlow 홈">
           <span>
-            <Activity size={23} aria-hidden="true" />
+            <Activity size={20} aria-hidden="true" />
           </span>
-          SupportFlow.
+          SupportFlow
         </Link>
         <div className={styles.storyContent}>
-          <p className={styles.eyebrow}>BETTER SUPPORT, TOGETHER</p>
           <h2>
-            고객과 더 가까이.
+            AI는 <span className={styles.underlineDraft}>초안</span>을 쓰고,
             <br />
-            업무는 더 명확하게.
+            답장은 <span className={styles.underlineHuman}>사람</span>이 보냅니다.
           </h2>
           <p>
-            문의부터 해결까지 이어지는 흐름.
+            점선은 아직 아무도 확인하지 않은 AI 제안,
             <br />
-            SupportFlow에서 함께 시작하세요.
+            실선은 상담원이 확정한 값입니다.
           </p>
           <div className={styles.journey}>
-            <div>
-              <span>
-                <MessageSquareText size={19} aria-hidden="true" />
-              </span>
-              <p>
-                <strong>고객의 이야기를 한곳에</strong>
-                <small>문의와 답변, 필요한 맥락까지</small>
-              </p>
-            </div>
-            <div>
-              <span>
-                <Sparkles size={19} aria-hidden="true" />
-              </span>
-              <p>
-                <strong>AI와 함께 준비하는 답변</strong>
-                <small>맥락을 정리하고, 사람이 검토하고</small>
-              </p>
-            </div>
-            <div>
-              <span>
-                <CheckCheck size={19} aria-hidden="true" />
-              </span>
-              <p>
-                <strong>팀과 함께 완성하는 지원</strong>
-                <small>담당자와 처리 현황을 명확하게</small>
-              </p>
-            </div>
+            {demoFacts.map(({ icon: Icon, title, text }) => (
+              <div key={title}>
+                <span>
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                <p>
+                  <strong>{title}</strong>
+                  <small>{text}</small>
+                </p>
+              </div>
+            ))}
           </div>
         </div>
-        <p className={styles.storyFooter}>
-          고객의 이야기와 팀의 다음 행동을 연결합니다.
-        </p>
       </aside>
       <section className={styles.formSide} aria-labelledby="auth-title">
         <Link href="/" className={styles.backLink}>
@@ -86,10 +78,6 @@ export function AuthFormShell({
         </Link>
         <div className={styles.formContainer}>
           <div className={styles.formHeading}>
-            <span className={styles.formMark}>
-              <Activity size={23} aria-hidden="true" />
-            </span>
-            <p>SUPPORTFLOW ACCOUNT</p>
             <h1 id="auth-title">{title}</h1>
             <p className={styles.description}>{description}</p>
           </div>
@@ -98,7 +86,6 @@ export function AuthFormShell({
             {footerText} <Link href={footerHref}>{footerLinkText}</Link>
           </p>
         </div>
-        <p className={styles.copyright}>© SupportFlow</p>
       </section>
     </main>
   );
