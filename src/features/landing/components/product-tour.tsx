@@ -1,8 +1,11 @@
 "use client";
+
 import { useState } from "react";
 import Image from "next/image";
-import { Inbox, LayoutDashboard, MessagesSquare, ShieldCheck, ArrowUpRight } from "lucide-react";
-import styles from "./supportflow-home.module.css";
+import { ArrowUpRight, Inbox, LayoutDashboard, MessagesSquare, ShieldCheck } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
 const views = [
   {
     id: "tickets",
@@ -41,63 +44,60 @@ const views = [
     alt: "전일 대비 지표, 우선 응답할 문의, 확인할 항목과 상담원 현황이 있는 SupportFlow 운영 대시보드",
   },
 ];
+
 export function ProductTour() {
   const [selected, setSelected] = useState(views[0]);
   return (
-    <div className={styles.productTour}>
-      <div
-        className={styles.tourControls}
-        role="group"
-        aria-label="제품 미리보기 화면 선택"
-      >
-        {views.map((view) => (
-          <button
-            key={view.id}
-            type="button"
-            aria-pressed={selected.id === view.id}
-            aria-controls="product-preview"
-            onClick={() => setSelected(view)}
-          >
-            <view.icon size={18} aria-hidden="true" />
-            {view.label}
-          </button>
-        ))}
+    <div className="mt-10 grid gap-6">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="제품 미리보기 화면 선택">
+        {views.map((view) => {
+          const active = selected.id === view.id;
+          return (
+            <button
+              key={view.id}
+              type="button"
+              aria-pressed={active}
+              aria-controls="product-preview"
+              onClick={() => setSelected(view)}
+              className={cn(
+                "inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                active
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <view.icon className="size-4" aria-hidden="true" />
+              {view.label}
+            </button>
+          );
+        })}
       </div>
-      <div className={styles.tourCaption} aria-live="polite">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between" aria-live="polite">
         <div>
-          <h3>{selected.title}</h3>
-          <p>{selected.text}</p>
+          <h3 className="text-lg font-semibold">{selected.title}</h3>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">{selected.text}</p>
         </div>
         <a
           href={selected.src}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`${selected.label} 이미지 크게 보기 (새 탭)`}
+          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline"
         >
           크게 보기
-          <ArrowUpRight size={15} aria-hidden="true" />
+          <ArrowUpRight className="size-4" aria-hidden="true" />
         </a>
       </div>
-      <figure id="product-preview" className={styles.productFrame}>
-        <div className={styles.windowBar}>
-          <span />
-          <span />
-          <span />
-          <p>SupportFlow / {selected.label}</p>
-          <small>제품 미리보기</small>
-        </div>
-        <div className={styles.screenImage}>
-          <Image
-            key={selected.id}
-            src={selected.src}
-            alt={selected.alt}
-            width={1440}
-            height={980}
-            sizes="(max-width: 1200px) 94vw, 1120px"
-            className={styles.screenshot}
-          />
-        </div>
-        <figcaption>데모 데이터가 포함된 제품 화면입니다.</figcaption>
+      <figure id="product-preview" className="overflow-hidden rounded-xl border border-border bg-card shadow-[0_16px_40px_-28px_rgb(26_29_33/0.35)]">
+        <Image
+          key={selected.id}
+          src={selected.src}
+          alt={selected.alt}
+          width={1440}
+          height={980}
+          sizes="(max-width: 1240px) 94vw, 1136px"
+          className="block h-auto w-full"
+        />
       </figure>
     </div>
   );

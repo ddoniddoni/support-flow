@@ -11,12 +11,14 @@ import { AuthSubmit } from "./auth-submit";
 import styles from "./auth.module.css";
 import type { Role } from "@/types/domain";
 import { DemoAccountPicker } from "@/features/demo/components/demo-account-picker";
-import { getDemoAccount } from "@/features/demo/demo-accounts";
+import { demoAccounts, getDemoAccount } from "@/features/demo/demo-accounts";
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [navigating, setNavigating] = useState(false);
-  const [selectedRole, setSelectedRole] = useState<Role | null>(null);
+  // ?demo=agent (from the landing role cards) preselects that demo account.
+  const [initialAccount] = useState(() => demoAccounts.find((account) => account.role === searchParams.get("demo")));
+  const [selectedRole, setSelectedRole] = useState<Role | null>(initialAccount?.role ?? null);
   const selectedAccount = getDemoAccount(selectedRole);
   const {
     register,
@@ -28,7 +30,9 @@ export function LoginForm() {
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     mode: "onTouched",
-    defaultValues: { email: "", password: "" },
+    defaultValues: initialAccount
+      ? { email: initialAccount.email, password: initialAccount.password }
+      : { email: "", password: "" },
   });
   const pending = isSubmitting || navigating;
   async function onSubmit(input: LoginInput) {

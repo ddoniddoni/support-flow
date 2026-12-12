@@ -18,7 +18,7 @@ export function DemoAccountPicker({
     <section className={styles.picker} aria-labelledby="demo-picker-title">
       <div className={styles.heading}>
         <h2 id="demo-picker-title">계정 없이, 역할별로 둘러보세요</h2>
-        <span>DEMO</span>
+        <span>공용 데모 계정</span>
       </div>
       <p className={styles.intro}>
         역할을 선택하면 데모 계정이 자동 입력됩니다.

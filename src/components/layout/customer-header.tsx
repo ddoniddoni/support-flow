@@ -3,7 +3,7 @@
 import { NotificationBell } from "@/features/notifications/notification-bell";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { Activity } from "lucide-react";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import { ThemeToggle } from "./theme-toggle";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,7 @@ export function CustomerHeader({ name, profileId }: { name: string; profileId: s
     <header className="border-b border-border bg-card">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-4 px-5 py-4 sm:px-8">
         <Link href="/tickets/new" aria-label="SupportFlow 고객센터 홈" className="flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-ring">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground"><MessageCircle className="size-5" aria-hidden="true" /></span>
+          <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Activity className="size-5" aria-hidden="true" /></span>
           <span><span className="block text-base font-semibold">SupportFlow</span><span className="block text-xs text-muted-foreground">고객센터</span></span>
         </Link>
         <div className="flex items-center gap-2"><span className="mr-2 hidden max-w-40 truncate text-sm text-muted-foreground sm:block">{name}님</span><NotificationBell profileId={profileId} compact /><ThemeToggle /><LogoutButton /></div>
