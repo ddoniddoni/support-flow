@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { recordDemoEvent } from "@/features/demo/demo-missions";
+
 import {
   createTicketReply,
   type CreateTicketReplyInput,
@@ -11,6 +13,7 @@ export function useCreateTicketReply() {
   return useMutation({
     mutationFn: createTicketReply,
     onSuccess: async (_data, input: CreateTicketReplyInput) => {
+      if (!input.isInternal && input.profile.role !== "customer") recordDemoEvent("reply-sent");
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["notifications"] }),
         queryClient.invalidateQueries({

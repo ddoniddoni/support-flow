@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { recordDemoEvent } from "@/features/demo/demo-missions";
+
 import type { TicketActionInput } from "../api/tickets-api";
 import { updateTicketAction } from "../api/tickets-api";
 import type { TicketDetailData } from "../types";
@@ -42,6 +44,9 @@ export function useUpdateTicketAction() {
       });
 
       return { detailKey, previousDetail };
+    },
+    onSuccess: (_data, input) => {
+      if (input.assigneeId) recordDemoEvent("ticket-assigned");
     },
     onError: (_error, _input, context) => {
       if (context?.previousDetail) {

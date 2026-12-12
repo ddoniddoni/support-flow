@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { recordDemoEvent } from "@/features/demo/demo-missions";
 import { z } from "zod";
 
 const resultSchema = z.object({ changed: z.number().int().nonnegative(), unchanged: z.number().int().nonnegative() });
@@ -12,6 +13,7 @@ export function useBulkAssignTickets() {
       return resultSchema.parse(data);
     },
     onSuccess: async () => {
+      recordDemoEvent("ticket-assigned");
       await Promise.all(["tickets", "ticket", "agent-management", "dashboard-stats", "ai-dashboard-stats", "ai-review-queue", "ticket-ai-analysis"].map(key => queryClient.invalidateQueries({ queryKey: [key] })));
     },
   });
