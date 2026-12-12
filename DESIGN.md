@@ -68,6 +68,14 @@ Tailwind의 `blue-*`는 Carbon blue 단계로 재정의되어 있어, 기존 `bl
 - 간격은 4px 배수. 카드 안쪽 16–20px, 섹션 사이 24–32px.
 - 모서리: 입력·버튼·배지 6–8px, 카드 10–12px.
 
+### 문의함
+
+- 보기 탭은 기존 URL 파라미터의 이름 붙은 묶음입니다(답변 대기 = `status=answer_pending`, 기한 임박 = `due=soon`, AI 검토 필요 = `ai_review=yes`, 미배정 = `status=answer_pending&assignee=unassigned`). 현재 파라미터가 어느 보기와도 정확히 같지 않으면 탭을 선택하지 않고 해당 조건을 칩으로 보여 줍니다.
+- 건수 배지는 `head: true` count 쿼리이며 `["tickets", "view-counts", …]` 키를 써서 문의 변경 후 목록과 함께 갱신됩니다. 기한 임박 건수가 있으면 Signal orange 배지로 둡니다.
+- 툴바는 한 줄입니다: 검색(300ms 디바운스) · 필터 팝오버 · 칩 · 모두 지우기 · 정렬.
+- 행 왼쪽 3px 띠는 응답 기한 임박(warning)과 초과(danger)에만 나타납니다.
+- 일괄 선택 바는 Ink 배경으로 목록 아래쪽에 붙어(`sticky bottom`) 선택 중일 때만 나타납니다.
+
 ### 문의 상세 (상담원·관리자)
 
 ```

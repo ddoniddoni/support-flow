@@ -50,6 +50,8 @@ export type TicketListFilters = {
   aiNeedsReview?: "all" | "yes" | "no";
   aiSentiment?: AISentiment | "all";
   aiUrgency?: AIUrgency | "all";
+  /** "soon": still waiting for a reply and past the response warning time (includes overdue). */
+  due?: "soon";
   sort?: TicketSortOption;
   page?: number;
   pageSize?: number;
@@ -119,6 +121,10 @@ export async function listTickets({ profile, filters }: ListTicketsParams) {
 
   if (filters.priority && filters.priority !== "all") {
     query = query.eq("priority", filters.priority);
+  }
+
+  if (filters.due === "soon") {
+    query = query.in("status", ["open", "in_progress"]).lte("response_warning_at", new Date().toISOString());
   }
 
   if (filters.category && filters.category !== "all") {
@@ -310,4 +316,31 @@ export async function listCustomerTickets({ customerId, excludeTicketId }: { cus
     .limit(5);
   if (error) throw error;
   return data ?? [];
+}
+
+export type TicketViewCountKey = "all" | "pending" | "due" | "ai" | "unassigned" | "resolved" | "closed";
+
+/**
+ * Row counts for the inbox views, scoped like listTickets. `head: true` returns only the
+ * count, so this costs one light request per view.
+ */
+export async function countTicketViews({ profile, keys }: { profile: Pick<Tables<"profiles">, "id" | "role">; keys: TicketViewCountKey[] }) {
+  const supabase = createSupabaseBrowserClient();
+  const now = new Date().toISOString();
+  const results = await Promise.all(
+    keys.map(async (key) => {
+      let query = supabase.from("ticket_workspace").select("id", { count: "exact", head: true });
+      if (profile.role === "customer") query = query.eq("customer_id", profile.id);
+      if (profile.role === "agent") query = query.eq("assignee_id", profile.id);
+      if (key === "pending") query = query.in("status", ["open", "in_progress"]);
+      if (key === "due") query = query.in("status", ["open", "in_progress"]).lte("response_warning_at", now);
+      if (key === "ai") query = query.eq("ai_needs_review", true);
+      if (key === "unassigned") query = query.in("status", ["open", "in_progress"]).is("assignee_id", null);
+      if (key === "resolved" || key === "closed") query = query.eq("status", key);
+      const { count, error } = await query;
+      if (error) throw error;
+      return [key, count ?? 0] as const;
+    }),
+  );
+  return Object.fromEntries(results) as Partial<Record<TicketViewCountKey, number>>;
 }
