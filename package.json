@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --import ./scripts/register-test-loader.mjs --test tests/unit/*.test.ts",
-    "test:db": "npm exec --yes --package=@electric-sql/pglite@0.5.8 -- node scripts/test-database.mjs"
+    "test:db": "npm exec --yes --package=@electric-sql/pglite@0.5.8 -- node scripts/test-database.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
