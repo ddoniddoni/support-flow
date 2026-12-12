@@ -46,7 +46,7 @@ function AgentRow({ agent }: { agent: AgentManagementRow }) {
     <article aria-label={`${agent.name} 처리 현황`} className="rounded-xl border border-border bg-card p-5 sm:p-6">
       <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] md:items-center md:gap-8">
         <div className="flex min-w-0 items-center gap-3">
-          <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-lg font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-200">
+          <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-info-soft text-lg font-semibold text-info">
             {agent.name.slice(0, 1).toUpperCase()}
           </span>
           <div className="min-w-0">
@@ -78,7 +78,7 @@ function AgentRow({ agent }: { agent: AgentManagementRow }) {
 }
 
 function Metric({ label, value, tone }: { label: string; value: number; tone: "default" | "pending" | "urgent" }) {
-  const color = tone === "urgent" ? "text-red-700 dark:text-red-300" : tone === "pending" ? "text-blue-700 dark:text-blue-300" : "text-foreground";
+  const color = tone === "urgent" ? "text-danger" : tone === "pending" ? "text-info" : "text-foreground";
   return (
     <div className="px-2 text-center sm:px-4">
       <dt className="whitespace-nowrap text-xs font-medium leading-5 text-muted-foreground sm:text-sm">{label}</dt>
@@ -119,7 +119,7 @@ export function AgentManagementView({ profile }: AgentManagementViewProps) {
       {agentsQuery.isLoading ? <AgentManagementSkeleton /> : null}
 
       {agentsQuery.isError ? (
-        <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
+        <div className="flex items-start gap-3 rounded-lg border border-danger-line bg-danger-soft p-4 text-sm text-danger">
           <AlertCircle className="mt-0.5 size-4" aria-hidden="true" />
           <div>
             <p role="alert" className="font-medium">상담원 현황을 불러오지 못했습니다.</p>
@@ -134,10 +134,10 @@ export function AgentManagementView({ profile }: AgentManagementViewProps) {
       {!agentsQuery.isLoading && !agentsQuery.isError && data ? (
         <section aria-labelledby="agent-list-heading" className="grid gap-4">
           {data.summary.unassignedAnswerPendingCount > 0 ? (
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950/25">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-warning-line bg-warning-soft p-5">
               <div>
-                <h2 className="font-semibold text-amber-900 dark:text-amber-200">담당자 배정이 필요한 문의 {data.summary.unassignedAnswerPendingCount}건</h2>
-                <p className="mt-1 text-sm leading-6 text-amber-800 dark:text-amber-200/90">미배정 답변 대기 문의는 아래 상담원별 건수에 포함되지 않습니다.</p>
+                <h2 className="font-semibold text-warning">담당자 배정이 필요한 문의 {data.summary.unassignedAnswerPendingCount}건</h2>
+                <p className="mt-1 text-sm leading-6 text-warning">미배정 답변 대기 문의는 아래 상담원별 건수에 포함되지 않습니다.</p>
               </div>
               <Link href="/tickets?status=answer_pending&assignee=unassigned" className={buttonVariants({ variant: "outline" })}>미배정 문의 보기 <ArrowRight className="size-4" aria-hidden="true" /></Link>
             </div>

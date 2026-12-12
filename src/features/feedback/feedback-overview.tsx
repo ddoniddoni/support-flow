@@ -164,8 +164,8 @@ function FeedbackEntry({ item }: { item: FeedbackItem }) {
           variant="outline"
           className={
             item.helpful
-              ? "border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
-              : "border-amber-500/30 text-amber-700 dark:text-amber-300"
+              ? "border-success-line text-success"
+              : "border-warning-line text-warning"
           }
         >
           {item.helpful ? "도움이 됐어요" : "미해결 평가"}

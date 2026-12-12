@@ -75,7 +75,7 @@ function FeedbackForm({
   return (
     <section
       aria-labelledby="feedback-heading"
-      className="rounded-xl border border-blue-200 bg-blue-50/30 p-5 dark:border-slate-700 dark:bg-slate-800/20"
+      className="rounded-xl border border-info-line bg-info-soft p-5"
     >
       <h2 id="feedback-heading" className="font-semibold">
         이번 답변이 도움이 됐나요?
@@ -182,7 +182,7 @@ function FeedbackReceipt({
         {isCustomer ? "평가해 주셔서 감사합니다." : "고객 답변 평가"}
       </p>
       <p
-        className={`mt-2 text-sm font-medium ${feedback.helpful ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300"}`}
+        className={`mt-2 text-sm font-medium ${feedback.helpful ? "text-success" : "text-warning"}`}
       >
         {feedback.helpful ? "도움이 됐어요" : "아직 해결되지 않았어요"}
       </p>

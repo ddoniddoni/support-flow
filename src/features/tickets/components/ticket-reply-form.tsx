@@ -200,15 +200,15 @@ export function TicketReplyForm({
           onFocus={()=>{safety.captureIfEmpty();setFocused(true);}}
         />
         {errors.content ? (
-          <p id={`${formId}-error`} role="alert" className="text-sm text-red-600 dark:text-red-400">{errors.content.message}</p>
+          <p id={`${formId}-error`} role="alert" className="text-sm text-danger">{errors.content.message}</p>
         ) : null}
       </div>
 
       <AttachmentPicker selection={attachments} disabled={pending} internal={isInternal} />
       <p className="text-xs leading-5 text-muted-foreground">{draftStatus}</p>
-      {formError ? <p role="alert" className="text-sm text-red-600 dark:text-red-400">{formError}</p> : null}
+      {formError ? <p role="alert" className="text-sm text-danger">{formError}</p> : null}
       {successMessage ? (
-        <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{successMessage}</p>
+        <p role="status" className="text-sm text-success">{successMessage}</p>
       ) : null}
 
       <Button className="w-full sm:w-fit" variant={isInternal ? "secondary" : "default"} disabled={pending || pendingDraft !== null || safety.loading} type="submit">

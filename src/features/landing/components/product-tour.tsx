@@ -1,35 +1,44 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import { LayoutDashboard, Inbox, Sparkles, ArrowUpRight } from "lucide-react";
+import { Inbox, LayoutDashboard, MessagesSquare, ShieldCheck, ArrowUpRight } from "lucide-react";
 import styles from "./supportflow-home.module.css";
 const views = [
   {
     id: "tickets",
     icon: Inbox,
-    label: "문의 관리",
-    title: "먼저 확인할 문의부터, 한눈에.",
-    text: "답변 상태와 우선순위, 담당자를 함께 확인하고 필요한 문의만 찾아보세요.",
+    label: "문의함",
+    title: "지금 처리할 양부터, 한눈에.",
+    text: "답변 대기 · 기한 임박 · AI 검토 필요 · 미배정 보기에 건수가 함께 보이고, 고른 조건은 지울 수 있는 칩으로 남아요.",
     src: "/landing/screenshots/tickets.png",
-    alt: "상태, 우선순위, 담당자와 AI 검토 여부를 보여주는 SupportFlow 문의 목록",
+    alt: "보기 탭과 건수, 필터 칩, 응답 기한 띠와 AI 제안 칩이 표시된 SupportFlow 문의함",
   },
   {
-    id: "ai",
-    icon: Sparkles,
-    label: "AI 어시스턴트",
-    title: "긴 대화의 맥락을 짚고, 답변을 준비해요.",
-    text: "요약과 답변 초안을 참고하고, 확인이 필요한 AI 분석은 직접 검토하세요.",
+    id: "detail",
+    icon: MessagesSquare,
+    label: "문의 상세",
+    title: "대화와 기록을 한 줄로, 답장은 바로 아래에서.",
+    text: "고객 메시지, 답변, 내부 메모, 활동 기록을 하나의 타임라인으로 보고, 오른쪽 패널에서 상태와 AI 요약을 확인하세요.",
     src: "/landing/screenshots/ticket-detail.png",
-    alt: "문의 요약과 검토가 필요한 분석, 답변 초안이 표시된 SupportFlow 문의 상세",
+    alt: "처리 기록 타임라인과 고객 답변·내부 메모 작성창, 처리·AI·고객 탭이 있는 SupportFlow 문의 상세",
+  },
+  {
+    id: "ai-review",
+    icon: ShieldCheck,
+    label: "AI 검토",
+    title: "AI 제안은 점선, 사람이 확인하면 실선.",
+    text: "검토가 필요한 AI 판단을 원문 근거와 나란히 보고, 확인 · 수정 · 제외하면 다음 항목이 바로 열려요.",
+    src: "/landing/screenshots/ai-review.png",
+    alt: "검토 목록과 위험 신호가 표시된 원문, AI 제안과 현재 값 비교표가 있는 SupportFlow AI 검토 작업대",
   },
   {
     id: "dashboard",
     icon: LayoutDashboard,
-    label: "운영 대시보드",
+    label: "대시보드",
     title: "개별 문의를 넘어, 팀 전체의 흐름까지.",
-    text: "응답이 필요한 문의와 배정 현황을 확인하고 팀의 다음 행동을 정하세요.",
+    text: "오늘 접수와 보낸 답변을 어제와 비교하고, 먼저 응답할 문의와 상담원별 부하로 팀의 다음 행동을 정하세요.",
     src: "/landing/screenshots/dashboard.png",
-    alt: "응답할 문의와 답변 상태 분포, 담당자 현황을 보여주는 SupportFlow 운영 대시보드",
+    alt: "전일 대비 지표, 우선 응답할 문의, 확인할 항목과 상담원 현황이 있는 SupportFlow 운영 대시보드",
   },
 ];
 export function ProductTour() {

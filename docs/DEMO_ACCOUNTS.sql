@@ -82,7 +82,8 @@ set
   encrypted_password = excluded.encrypted_password,
   email_confirmed_at = coalesce(auth.users.email_confirmed_at, excluded.email_confirmed_at),
   raw_app_meta_data = excluded.raw_app_meta_data,
-  raw_user_meta_data = excluded.raw_user_meta_data,
+  -- Merge rather than replace: auth.users may be shared with other apps' metadata.
+  raw_user_meta_data = coalesce(auth.users.raw_user_meta_data, '{}'::jsonb) || excluded.raw_user_meta_data,
   updated_at = now();
 
 insert into auth.identities (

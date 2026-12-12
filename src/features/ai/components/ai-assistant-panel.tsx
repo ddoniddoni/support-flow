@@ -168,7 +168,7 @@ export function CorrectAnalysisForm({
           {...form.register("summary")}
         />
         {form.formState.errors.summary ? (
-          <p className="text-xs text-red-600 dark:text-red-400">
+          <p className="text-xs text-danger">
             {form.formState.errors.summary.message}
           </p>
         ) : null}
@@ -184,7 +184,7 @@ export function CorrectAnalysisForm({
           {...form.register("reason")}
         />
         {form.formState.errors.reason ? (
-          <p className="text-xs text-red-600 dark:text-red-400">
+          <p className="text-xs text-danger">
             {form.formState.errors.reason.message}
           </p>
         ) : null}
@@ -222,7 +222,7 @@ export function CorrectAnalysisForm({
         />
       </div>
 
-      {formError ? <p className="text-sm text-red-600 dark:text-red-400">{formError}</p> : null}
+      {formError ? <p className="text-sm text-danger">{formError}</p> : null}
 
       <div className="grid gap-2 sm:grid-cols-2">
         <Button type="submit" size="sm" disabled={pending}>
@@ -315,12 +315,12 @@ export function AIAssistantPanel({
         </div> : null}
         {analysis && !outdated ? <p className="text-xs text-muted-foreground">최초 문의와 최근 공개 메시지 최대 20개 기준 · 내부 메모 제외</p> : null}
         {analysisQuery.isError ? (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
+          <div className="rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger">
             <div className="flex gap-2">
               <AlertCircle className="mt-0.5 size-4" aria-hidden="true" />
               <div>
                 <p className="font-medium">AI 분석을 불러오지 못했습니다.</p>
-                <p className="mt-1 text-red-600 dark:text-red-400">
+                <p className="mt-1 text-danger">
                   잠시 후 다시 시도해 주세요. 문제가 계속되면 관리자에게 문의해 주세요.
                 </p>
                 <Button type="button" size="sm" variant="outline" className="mt-2"
@@ -377,8 +377,8 @@ export function AIAssistantPanel({
           </>
         ) : null}
 
-        {message ? <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{message}</p> : null}
-        {error ? <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p> : null}
+        {message ? <p role="status" className="text-sm text-success">{message}</p> : null}
+        {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
 
         <div className="grid gap-3">
           {!analysis ? (

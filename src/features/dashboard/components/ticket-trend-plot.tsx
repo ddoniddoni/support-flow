@@ -42,7 +42,7 @@ export function TicketTrendPlot({ points }: { points: TrendPoint[] }) {
         <YAxis allowDecimals={false} axisLine={false} tickLine={false} width={40} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} />
         <Tooltip cursor={{ fill: "var(--muted)", opacity: 0.7 }} content={<TrendTooltip />} isAnimationActive={false} />
         {series.map((item) => (
-          <Bar key={item.key} dataKey={item.key} name={item.label} fill={item.color} radius={[4, 4, 0, 0]} maxBarSize={20} isAnimationActive={false} />
+          <Bar key={item.key} dataKey={item.key} name={item.label} fill={item.color} radius={[4, 4, 0, 0]} barSize={16} isAnimationActive={false} />
         ))}
       </BarChart>
     </ResponsiveContainer>

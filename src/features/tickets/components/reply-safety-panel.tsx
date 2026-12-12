@@ -49,9 +49,9 @@ export function ReplySafetyPanel({
       {safety.conflict ? (
         <div
           role="alert"
-          className="grid gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4"
+          className="grid gap-3 rounded-lg border border-warning-line bg-warning-soft p-4"
         >
-          <p className="flex items-start gap-2 text-sm font-medium leading-6 text-amber-800 dark:text-amber-200">
+          <p className="flex items-start gap-2 text-sm font-medium leading-6 text-warning">
             <AlertTriangle className="mt-1 size-4 shrink-0" />
             작성 기준 대화를 다시 확인해 주세요. 새 메시지가 있거나 복구한
             초안의 대화 기준을 확인할 수 없습니다.

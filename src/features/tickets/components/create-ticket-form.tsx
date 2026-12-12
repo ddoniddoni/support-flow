@@ -108,7 +108,7 @@ export function CreateTicketForm({ accountId }: { accountId: string }) {
           {...register("title")}
         />
         {errors.title ? (
-          <p id="ticket-title-error" role="alert" className="text-sm text-red-600">{errors.title.message}</p>
+          <p id="ticket-title-error" role="alert" className="text-sm text-danger">{errors.title.message}</p>
         ) : null}
       </div>
 
@@ -122,7 +122,7 @@ export function CreateTicketForm({ accountId }: { accountId: string }) {
             </label>
           ))}
         </div>
-        {errors.category ? <p role="alert" className="text-sm text-red-600">{errors.category.message}</p> : null}
+        {errors.category ? <p role="alert" className="text-sm text-danger">{errors.category.message}</p> : null}
       </fieldset>
 
       <div className="grid gap-2">
@@ -139,14 +139,14 @@ export function CreateTicketForm({ accountId }: { accountId: string }) {
         />
         <p id="ticket-content-hint" className="text-xs leading-5 text-muted-foreground">20자 이상, 최대 4,000자까지 입력할 수 있습니다.</p>
         {errors.content ? (
-          <p id="ticket-content-error" role="alert" className="text-sm text-red-600">{errors.content.message}</p>
+          <p id="ticket-content-error" role="alert" className="text-sm text-danger">{errors.content.message}</p>
         ) : null}
       </div>
 
       <AttachmentPicker selection={attachments} disabled={isPending} />
 
       {formError ? (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger">
           {formError}
         </p>
       ) : null}
