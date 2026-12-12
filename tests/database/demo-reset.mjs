@@ -4,12 +4,21 @@ const SCENARIO_SIZE = 29;
 
 export async function runDemoResetTests({ db, check, customer }) {
   const reset = async () => (await db.query('select supportflow_private.reset_demo_workspace() as result')).rows[0].result;
+  const demoNumbers = async () => (await db.query(`
+    select t.ticket_number::int as n from tickets t join profiles p on p.id=t.customer_id
+    where lower(p.email)='customer@test.com' or p.email like '%@persona.supportflow.test' order by 1`)).rows.map(r => r.n);
+  const sequenceState = async () => {
+    const seq = (await db.query(`select pg_get_serial_sequence('public.tickets','ticket_number') as s`)).rows[0].s;
+    return (await db.query(`select last_value::int as v, is_called from ${seq}`)).rows[0];
+  };
   const demoTicketIds = async () => (await db.query(`
     select t.id from tickets t join profiles p on p.id=t.customer_id
     where lower(p.email)='customer@test.com' or p.email like '%@persona.supportflow.test' order by t.id`)).rows.map(r => r.id);
 
   await check('demo reset does nothing without the demo accounts', async () => {
+    const before = await sequenceState();
     assert.equal(await reset(), 'skipped: demo accounts not found');
+    assert.deepEqual(await sequenceState(), before, 'a non-demo database keeps its ticket number sequence');
   });
 
   const ids = {
@@ -54,6 +63,29 @@ export async function runDemoResetTests({ db, check, customer }) {
     assert.equal(secondRun.filter(id => firstRun.includes(id)).length, 0);
     const { rows } = await db.query('select role from profiles where id=$1', [ids.demoAgent]);
     assert.equal(rows[0].role, 'agent');
+  });
+
+  await check('demo reset reuses the same ticket numbers right after the last real ticket', async () => {
+    const outsiderNumber = (await db.query('select ticket_number::int as n from tickets where id=$1', [outsider])).rows[0].n;
+    const expected = Array.from({ length: SCENARIO_SIZE }, (_, i) => outsiderNumber + 1 + i);
+    // Earlier tests also created real tickets; the floor is the highest non-demo number.
+    const floor = (await db.query(`select max(t.ticket_number)::int as n from tickets t join profiles p on p.id=t.customer_id
+      where lower(p.email)<>'customer@test.com' and p.email not like '%@persona.supportflow.test'`)).rows[0].n;
+    assert.equal(floor, outsiderNumber);
+    assert.deepEqual(await demoNumbers(), expected);
+    await reset();
+    assert.deepEqual(await demoNumbers(), expected, 'a second reset keeps the same SF numbers');
+  });
+
+  await check('a real ticket created between resets keeps its number and moves demo numbers after it', async () => {
+    const lateTicket = 'de000000-0000-4000-8000-00000000d002';
+    await db.query(`insert into tickets(id,title,content,category,customer_id) values($1,'Real ticket after reset','A real customer wrote in after the demo reset ran.','other',$2)`, [lateTicket, customer]);
+    const lateNumber = (await db.query('select ticket_number::int as n from tickets where id=$1', [lateTicket])).rows[0].n;
+    assert.ok(!(await demoNumbers()).includes(lateNumber));
+    await reset();
+    const numbers = await demoNumbers();
+    assert.equal(numbers[0], lateNumber + 1);
+    assert.equal((await db.query('select ticket_number::int as n from tickets where id=$1', [lateTicket])).rows[0].n, lateNumber);
   });
 
   await check('seeded tickets keep denormalized AI fields in sync with the latest analysis', async () => {
