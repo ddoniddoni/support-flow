@@ -1,4 +1,6 @@
 "use client";
+
+import { cn } from "@/lib/utils";
 import { UsersRound, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ActionDialog } from "@/components/common/action-dialog";
@@ -23,30 +25,26 @@ export function ReplySafetyPanel({
   ];
   return (
     <>
+      {/* One fixed-height line so the composer does not jump when someone starts typing. */}
       <div
         role="status"
-        className="flex h-20 items-center gap-3 rounded-lg border border-blue-500/20 bg-blue-500/5 p-3"
+        className={cn(
+          "flex h-8 min-w-0 items-center gap-2 rounded-md px-2.5 text-[13px]",
+          participants.length ? "bg-warning-soft text-warning" : "text-muted-foreground",
+        )}
+        title={participants.join(", ")}
       >
-        <UsersRound
-          className="size-4 shrink-0 text-primary"
-          aria-hidden="true"
-        />
-        <div className="min-w-0 text-sm leading-6">
-          <p className="truncate font-medium" title={participants.join(", ")}>
-            {safety.collaboration.isPending
-              ? "다른 상담원의 작성 상태를 확인하는 중입니다"
-              : safety.collaboration.isError
-                ? "작성 상태를 확인하지 못했습니다"
-                : participants.length
-                  ? `${participants.join(", ")} 님이 작성 중입니다`
-                  : "현재 다른 상담원이 작성 중이지 않습니다"}
-          </p>
-          <p className="truncate text-xs text-muted-foreground">
-            {safety.collaboration.isError
-              ? "전송 시 새 메시지가 있는지 다시 확인합니다."
-              : "5초마다 확인 · 전송 전 중복 안내를 확인해 주세요."}
-          </p>
-        </div>
+        <UsersRound className="size-4 shrink-0" aria-hidden="true" />
+        <span className="truncate font-medium">
+          {safety.collaboration.isPending
+            ? "다른 상담원의 작성 여부를 확인하는 중"
+            : safety.collaboration.isError
+              ? "작성 여부를 확인하지 못했습니다 · 보낼 때 새 메시지를 다시 확인합니다"
+              : participants.length
+                ? `${participants.join(", ")} 님이 지금 작성 중입니다`
+                : "다른 상담원이 작성 중이지 않습니다"}
+        </span>
+        {!safety.collaboration.isError ? <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">· 5초마다 확인</span> : null}
       </div>
       {safety.conflict ? (
         <div

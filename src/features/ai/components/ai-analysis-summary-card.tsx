@@ -1,23 +1,10 @@
 import { Badge } from "@/components/ui/badge";
 import type { TicketAIAnalysis } from "@/features/ai/types";
-import { HeartPulse, Siren, Gauge } from "lucide-react";
-import { SignalCard } from "@/components/common/signal-card";
-import type { AISentiment, AIUrgency, TicketPriority, TicketStatus } from "@/types/domain";
+import { AISuggestion } from "@/components/common/ai-suggestion";
+import { AIConfidenceChip, AISentimentChip, AIUrgencyChip } from "@/components/common/domain-badges";
+import type { TicketPriority, TicketStatus } from "@/types/domain";
 
 import { formatAIVisibleText } from "../utils/ai-display-text";
-
-const sentimentLabels: Record<AISentiment, string> = {
-  positive: "긍정",
-  neutral: "중립",
-  negative: "부정",
-};
-
-const urgencyLabels: Record<AIUrgency, string> = {
-  low: "낮음",
-  medium: "보통",
-  high: "높음",
-  critical: "긴급 검토",
-};
 
 const priorityLabels: Record<TicketPriority, string> = {
   low: "낮음",
@@ -102,20 +89,18 @@ export function AIAnalysisSummaryCard({
 }: {
   analysis: TicketAIAnalysis;
 }) {
+  const confirmed = analysis.review_decision === "approved" || analysis.review_decision === "corrected";
   return (
     <div className="grid gap-4">
-      <div className="grid gap-3 sm:grid-cols-3" aria-label="AI 분석 지표">
-        <SignalCard label="고객 감정 · AI 추정" value={sentimentLabels[analysis.sentiment]} icon={HeartPulse} tone={analysis.sentiment === "negative" ? "danger" : analysis.sentiment === "positive" ? "success" : "neutral"} description={analysis.sentiment === "negative" ? "불편한 점을 먼저 확인해 주세요" : "고객 원문과 함께 확인해 주세요"} />
-        <SignalCard label="긴급도 · AI 추정" value={urgencyLabels[analysis.urgency]} icon={Siren} tone={analysis.urgency === "critical" ? "danger" : analysis.urgency === "high" ? "warning" : "neutral"} description="실제 우선순위와는 별도인 제안입니다" />
-        <SignalCard label="분석 신뢰도" value={`${Math.round(analysis.confidence * 100)}%`} icon={Gauge} tone={analysis.needs_review ? "warning" : "neutral"} description={analysis.needs_review ? "상담원의 검토가 필요합니다" : "고객 원문과 대조해 판단해 주세요"} />
+      <div className="flex flex-wrap gap-1.5" aria-label="AI 분석 지표">
+        <AISentimentChip sentiment={analysis.sentiment} />
+        <AIUrgencyChip urgency={analysis.urgency} />
+        <AIConfidenceChip confidence={analysis.confidence} />
       </div>
 
-      <div className="grid gap-2">
-        <p className="text-sm font-semibold text-foreground">
-          핵심 요약
-        </p>
-        <p className="max-w-[72ch] whitespace-pre-wrap break-words text-base leading-7 text-foreground">{analysis.summary}</p>
-      </div>
+      <AISuggestion state={confirmed ? "confirmed" : "suggested"} label={confirmed ? "AI 요약 · 확인됨" : "AI 요약"}>
+        <p className="max-w-[72ch] whitespace-pre-wrap break-words text-[15px] leading-7 text-foreground">{analysis.summary}</p>
+      </AISuggestion>
 
       <details className="border-t border-border pt-3">
         <summary className="cursor-pointer rounded text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">판단 근거와 분류 상세</summary>

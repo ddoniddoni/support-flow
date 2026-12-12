@@ -1,4 +1,6 @@
-import { Check, Clipboard, TextCursorInput, FilePenLine } from "lucide-react";
+import { Check, Clipboard, TextCursorInput } from "lucide-react";
+
+import { AISuggestion } from "@/components/common/ai-suggestion";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -37,16 +39,10 @@ export function AIReplyDraftBox({
   }
 
   return (
-    <div className="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-[#3b4358] dark:bg-[#20293a]">
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-[#c4cde6]"><FilePenLine className="size-4" aria-hidden="true" />답변 초안</p>
-          <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 dark:bg-[#2c344a] dark:text-[#b9c4df]">미전송 · 상담원 검토용</span>
-        </div>
-        <p className="mt-3 max-w-[72ch] whitespace-pre-wrap break-words text-base leading-7 text-foreground">
-          {draft}
-        </p>
-      </div>
+    <AISuggestion label="AI 답변 초안 · 아직 보내지 않음" className="grid gap-4 px-4 pt-5 pb-4">
+      <p className="max-w-[72ch] whitespace-pre-wrap break-words text-[15px] leading-7 text-foreground">
+        {draft}
+      </p>
       <div className="flex flex-wrap justify-end gap-2">
         <Button
           type="button"
@@ -79,6 +75,6 @@ export function AIReplyDraftBox({
           {disabledReason}
         </p>
       ) : null}
-    </div>
+    </AISuggestion>
   );
 }

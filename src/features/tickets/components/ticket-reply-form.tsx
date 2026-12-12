@@ -34,6 +34,8 @@ type TicketReplyFormProps = {
   profile: Pick<Tables<"profiles">, "id" | "role">;
   isInternal: boolean;
   composerRef?: Ref<ReplyComposerHandle>;
+  /** Called after the message is stored (including a recovered duplicate). */
+  onSent?: () => void;
 };
 
 function getReplyErrorMessage(error: unknown) {
@@ -59,6 +61,7 @@ export function TicketReplyForm({
   isInternal,
   composerRef,
   latestReplyOrder,
+  onSent,
 }: TicketReplyFormProps) {
   const queryClient = useQueryClient();
   const [focused, setFocused] = useState(false);
@@ -101,6 +104,7 @@ export function TicketReplyForm({
     safety.afterSent();
     setFormError(null);
     setSuccessMessage(recovered ? "이전 전송이 이미 등록된 것을 확인했습니다. 중복 전송하지 않았습니다." : isInternal ? "내부 메모를 추가했습니다." : profile.role === "customer" ? "메시지를 보냈습니다. 담당자의 답변을 기다려 주세요." : "고객 답변을 등록했습니다.");
+    onSent?.();
   }
   async function checkAlreadySent() {
     let attachmentIds: string[];

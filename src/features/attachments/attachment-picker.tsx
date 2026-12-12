@@ -19,7 +19,7 @@ export function AttachmentPicker({
   return (
     <section
       aria-label={internal ? "내부 메모 첨부파일" : "첨부파일"}
-      className="grid gap-3 rounded-lg border border-dashed border-border p-4"
+      className="grid gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label

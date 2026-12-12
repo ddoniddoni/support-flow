@@ -298,3 +298,16 @@ export async function createTicketReply(input: CreateTicketReplyInput) {
   if (error) throw error;
   return data;
 }
+
+/** Other recent tickets from the same customer that the current staff member can see (RLS applies). */
+export async function listCustomerTickets({ customerId, excludeTicketId }: { customerId: string; excludeTicketId: string }) {
+  const { data, error } = await createSupabaseBrowserClient()
+    .from("ticket_workspace")
+    .select("id,title,status,ticket_number,created_at")
+    .eq("customer_id", customerId)
+    .neq("id", excludeTicketId)
+    .order("created_at", { ascending: false })
+    .limit(5);
+  if (error) throw error;
+  return data ?? [];
+}
