@@ -10,7 +10,7 @@ type EmptyStateProps = {
 
 export function EmptyState({ title, description, action }: EmptyStateProps) {
   return (
-    <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/40 p-8 text-center shadow-inner">
+    <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-border bg-muted/40 p-8 text-center">
       <h2 className="text-lg font-semibold text-foreground">{title}</h2>
       <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
         {description}

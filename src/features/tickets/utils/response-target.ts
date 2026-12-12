@@ -21,7 +21,7 @@ const deadlineFormatters = new Map<string, Intl.DateTimeFormat>();
 function formatDeadline(value: number, zone: string) {
  let formatter = deadlineFormatters.get(zone);
  if (!formatter) {
-  formatter = new Intl.DateTimeFormat("ko-KR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: zone });
+  formatter = new Intl.DateTimeFormat("ko-KR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone });
   deadlineFormatters.set(zone, formatter);
  }
  return formatter.format(new Date(value));
@@ -32,6 +32,13 @@ function duration(minutes: number) {
   return hours
     ? `${hours}시간${remaining ? ` ${remaining}분` : ""}`
     : `${remaining}분`;
+}
+/** Overdue time at the coarsest useful unit: minutes, then hours, then days. */
+function overdueLabel(minutes: number) {
+  if (minutes < 1) return "방금 기한 지남";
+  if (minutes < 60) return `${minutes}분 초과`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)}시간 초과`;
+  return `${Math.floor(minutes / 1440)}일 초과`;
 }
 export function getResponseTarget(ticket: ResponseTicket, now = Date.now()) {
   if (ticket.status === "resolved" || ticket.status === "closed")
@@ -105,7 +112,7 @@ export function getResponseTarget(ticket: ResponseTicket, now = Date.now()) {
         ? "응답 기한 초과"
         : `${formattedDeadline}까지`
       : overdue
-        ? `${minutes < 1440 ? "1일 미만" : `${Math.floor(minutes / 1440)}일`} 초과`
+        ? overdueLabel(minutes)
         : `${duration(minutes)} 남음`;
   return {
     label,

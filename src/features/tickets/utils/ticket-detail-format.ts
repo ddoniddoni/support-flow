@@ -1,30 +1,14 @@
 import { priorityLabels, statusLabels } from "@/lib/domain-labels";
 import type { TicketPriority, TicketStatus } from "@/types/domain";
 
-const dateTimeFormat = new Intl.DateTimeFormat("ko-KR", {
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-// 24-hour times carry no Korean (오전/오후), so they can be set in the mono face.
-const timeFormat = new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+export { formatDateTime, formatTime } from "@/lib/format-date";
+
 const dateGroupFormat = new Intl.DateTimeFormat("ko-KR", {
   year: "numeric",
   month: "long",
   day: "numeric",
   weekday: "short",
 });
-
-export function formatDateTime(value: string) {
-  return dateTimeFormat.format(new Date(value));
-}
-
-export function formatTime(value: string) {
-  return timeFormat.format(new Date(value));
-}
 
 function getDateGroupKey(value: string) {
   const date = new Date(value);

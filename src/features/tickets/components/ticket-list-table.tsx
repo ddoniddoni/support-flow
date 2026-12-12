@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { SelectionCheckbox } from "@/components/ui/selection-checkbox";
 import { Badge } from "@/components/ui/badge";
+import { formatDate } from "@/lib/format-date";
 import {
   Table,
   TableBody,
@@ -48,14 +49,6 @@ const customerColumnWidths = [
 
 const dateHeaderClassName = "text-right";
 const dateCellClassName = "text-right text-[13px] tabular-nums text-muted-foreground";
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("ko-KR", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(value));
-}
 
 function formatShortDateTime(value: string) {
   const date = new Date(value);

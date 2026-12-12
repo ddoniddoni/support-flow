@@ -148,6 +148,20 @@ test.describe("admin", () => {
     await page.getByRole("button", { name: "취소", exact: true }).click();
   });
 
+  test("compares agent workload on one scale and sends the old admin home to the dashboard", async ({ page }) => {
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/dashboard$/);
+
+    await page.goto("/admin/agents");
+    await expect(page.getByRole("heading", { level: 1, name: "상담원 현황" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "막대 범례" })).toContainText("긴급");
+    const rows = page.getByRole("listitem").filter({ hasText: "이번 주 완료" });
+    const empty = page.getByText("등록된 상담원이 없습니다");
+    await expect(rows.first().or(empty)).toBeVisible();
+    // Times are 24-hour, never 오전/오후.
+    await expect(page.locator("main")).not.toContainText(/오전|오후/);
+  });
+
   test("opens admin-only user management", async ({ page }) => {
     await page.goto("/admin/users");
     await expect(page).toHaveURL(/\/admin\/users/);

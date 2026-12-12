@@ -92,7 +92,7 @@ test("business countdown uses server business minutes and saved deadlines, not o
       { ...ticket, response_remaining_minutes: -15 },
       Date.parse("2026-09-07T01:15:00Z"),
     ).label,
-    "1일 미만 초과",
+    "15분 초과",
   );
   assert.equal(
     getResponseTarget({ ...ticket, response_due_at: null }).label,

@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { formatDateTime } from "@/lib/format-date";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -8,7 +9,6 @@ import { cn } from "@/lib/utils";
 import { useResponseTarget } from "../hooks/use-response-target";
 import type { TicketDetail } from "../types";
 
-const deadlineFormat = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" });
 
 const steps = ["접수됨", "확인 중", "답변 완료"] as const;
 
@@ -36,7 +36,7 @@ export function CustomerTicketProgress({
     : target.tone === "breached"
       ? "목표 시간 안에 답변을 드리지 못했습니다. 추가로 전할 내용이 있으면 아래에 남겨 주세요."
       : target.deadline
-        ? `${deadlineFormat.format(new Date(target.deadline))}까지 답변하는 것을 목표로 합니다.`
+        ? `${formatDateTime(target.deadline)}까지 답변하는 것을 목표로 합니다.`
         : "담당자가 확인하는 대로 답변을 드립니다.";
 
   return (

@@ -107,6 +107,15 @@ export async function runDemoResetTests({ db, check, customer }) {
     assert.equal(rows[0].broken, 0);
   });
 
+  await check('seeded staff answers fall inside the four hours before the 04:00 reset', async () => {
+    // The dashboard counts "오늘 보낸 답변" from 00:00 KST; the reset runs at 04:00.
+    const { rows } = await db.query(`
+      select count(*)::int as n from ticket_replies
+      where ticket_id = any($1::uuid[]) and not is_internal and author_role in ('agent','admin')
+        and created_at > now() - interval '4 hours'`, [await demoTicketIds()]);
+    assert.ok(rows[0].n >= 2, `expected at least 2 recent staff answers, got ${rows[0].n}`);
+  });
+
   await check('seeded open tickets carry response deadlines, including overdue ones', async () => {
     const { rows } = await db.query(`
       select count(*) filter (where response_due_at is null)::int as missing,

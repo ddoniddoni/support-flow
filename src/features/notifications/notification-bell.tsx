@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { formatShortDateTime } from "@/lib/format-date";
 import Link from "next/link";
 import { Bell, CheckCheck } from "lucide-react";
 import { ActionDialog } from "@/components/common/action-dialog";
@@ -8,11 +9,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useNotifications, useReadNotifications } from "./hooks";
 
-const notificationDate = new Intl.DateTimeFormat("ko-KR", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Seoul",
-});
 const labels: Record<string, string> = {
   response_warning: "응답 목표가 곧 만료됩니다",
   response_breached: "응답 목표를 초과했습니다",
@@ -144,12 +140,12 @@ export function NotificationBell({
                       </p>
                       <p className="mt-2 text-xs leading-5 text-muted-foreground">
                         {item.response_due_at
-                          ? `알림 당시 응답 기한 ${notificationDate.format(new Date(item.response_due_at))} · `
+                          ? `알림 당시 응답 기한 ${formatShortDateTime(item.response_due_at)} · `
                           : ""}
                         {item.ticket
                           ? `SF-${String(item.ticket.ticket_number).padStart(4, "0")} · `
                           : ""}
-                        {notificationDate.format(new Date(item.created_at))}
+                        {formatShortDateTime(item.created_at)}
                       </p>
                     </Link>
                   </li>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/common/empty-state";
+import { PageHeader, PageShell } from "@/components/common/page-header";
 import { useDashboardStats } from "@/features/dashboard/hooks/use-dashboard-stats";
 import { DashboardSkeleton } from "@/features/dashboard/components/dashboard-skeleton";
 import { TicketTrendChart } from "@/features/dashboard/components/ticket-trend-chart";
@@ -18,12 +19,12 @@ export function ReportsView({ profile }: { profile: Pick<Tables<"profiles">, "id
     void queryClient.invalidateQueries({ queryKey: ["ai-dashboard-stats", profile.id, profile.role] });
   }
   const stats = query.data;
-  return <div className="mx-auto grid max-w-[1600px] gap-6 px-3 py-4 sm:px-4 lg:px-6">
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><h1 className="text-xl font-semibold">운영 리포트</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{profile.role === "admin" ? "전체 문의" : "내게 배정된 문의"}의 현재 처리 상태와 업무량입니다. 재분석은 AI 현황에 중복 집계하지 않습니다.</p></div>
-      <Button variant="outline" disabled={query.isFetching} onClick={refresh}>새로고침</Button>
-    </div>
+  return <PageShell width="wide">
+    <PageHeader
+      title="운영 리포트"
+      description={`${profile.role === "admin" ? "전체 문의" : "내게 배정된 문의"}의 현재 처리 상태와 업무량입니다. 재분석은 AI 현황에 중복 집계하지 않습니다.`}
+      actions={<Button variant="outline" disabled={query.isFetching} onClick={refresh}>새로고침</Button>}
+    />
     {query.isLoading ? <DashboardSkeleton /> : query.isError ?
       <div role="alert" className="rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger"><p className="font-medium">리포트를 불러오지 못했습니다.</p><p className="mt-1">네트워크 연결을 확인한 뒤 새로고침을 눌러 주세요.</p></div> : stats && stats.totalTickets === 0 ?
       <EmptyState title="집계할 문의가 없습니다" description="접수되거나 배정된 문의가 생기면 운영 현황을 확인할 수 있습니다." /> : stats ? <>
@@ -51,5 +52,5 @@ export function ReportsView({ profile }: { profile: Pick<Tables<"profiles">, "id
       </section>
     </> : null}
     <AIDashboardInsights profile={profile} />
-  </div>;
+  </PageShell>;
 }
