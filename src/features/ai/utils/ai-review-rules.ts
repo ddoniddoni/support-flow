@@ -5,7 +5,8 @@ import type { TicketAIAnalysisOutput } from "../schemas/ticket-ai-analysis-schem
 
 const defaultReviewThreshold = 0.7;
 
-const riskTerms = [
+/** Shared with the review workbench so the highlighted words are exactly the ones the rule matched. */
+export const riskTerms = [
   "lawsuit",
   "legal",
   "attorney",
@@ -76,6 +77,34 @@ export function getTicketRiskSignals(ticketText: string) {
   const normalizedText = ticketText.toLowerCase();
 
   return riskTerms.filter((term) => normalizedText.includes(term));
+}
+
+export type RiskTextPart = { text: string; risk: boolean };
+
+/**
+ * Splits text into plain and risk-term parts for highlighting. Matching is case-insensitive
+ * like getTicketRiskSignals; at each position the longest term wins so "이중 결제" is one mark.
+ */
+export function splitByRiskTerms(text: string): RiskTextPart[] {
+  const lower = text.toLowerCase();
+  const terms = [...riskTerms].sort((a, b) => b.length - a.length);
+  const parts: RiskTextPart[] = [];
+  let plainStart = 0;
+  let index = 0;
+
+  while (index < text.length) {
+    const term = terms.find((candidate) => lower.startsWith(candidate, index));
+    if (!term) {
+      index += 1;
+      continue;
+    }
+    if (index > plainStart) parts.push({ text: text.slice(plainStart, index), risk: false });
+    parts.push({ text: text.slice(index, index + term.length), risk: true });
+    index += term.length;
+    plainStart = index;
+  }
+  if (plainStart < text.length) parts.push({ text: text.slice(plainStart), risk: false });
+  return parts;
 }
 
 export function isAICategory(value: string): value is TicketAIAnalysisOutput["category"] {

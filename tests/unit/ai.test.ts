@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createMockAIProvider } from "@/features/ai/providers/mock-ai-provider";
 import { ticketAIAnalysisSchema } from "@/features/ai/schemas/ticket-ai-analysis-schema";
-import { applyAIReviewRules, getAIConfidenceReviewThreshold } from "@/features/ai/utils/ai-review-rules";
+import { applyAIReviewRules, getAIConfidenceReviewThreshold, getTicketRiskSignals, splitByRiskTerms } from "@/features/ai/utils/ai-review-rules";
 
 import { validateAIProviderResult } from "@/features/ai/utils/validate-ai-provider-result";
 
@@ -65,4 +65,14 @@ test("malformed provider JSON yields a validated fallback requiring human review
     assert.equal(fallback.needsReview, true);
     assert.equal(fallback.replyDraft, null);
   }
+});
+
+test("risk highlighting marks exactly the terms the review rule matched", () => {
+  const text = "이중 결제가 되어 환불을 원합니다. Refund please.";
+  const parts = splitByRiskTerms(text);
+  assert.equal(parts.map((part) => part.text).join(""), text);
+  const marked = parts.filter((part) => part.risk).map((part) => part.text.toLowerCase());
+  assert.deepEqual(marked, ["이중 결제", "환불", "refund"]);
+  for (const term of marked) assert.ok(getTicketRiskSignals(text).includes(term as never));
+  assert.deepEqual(splitByRiskTerms("문의 드립니다"), [{ text: "문의 드립니다", risk: false }]);
 });

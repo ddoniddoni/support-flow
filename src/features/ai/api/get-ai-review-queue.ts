@@ -15,7 +15,7 @@ export type AIReviewQueueFilters = {
 
 export type AIReviewQueueTicket = Pick<
   Tables<"tickets">,
-  "id" | "title" | "ticket_number" | "status" | "priority" | "assignee_id"
+  "id" | "title" | "content" | "category" | "created_at" | "ticket_number" | "status" | "priority" | "assignee_id"
 > & {
   customer: Pick<Tables<"profiles">, "name" | "email"> | null;
   assignee: Pick<Tables<"profiles">, "name" | "email"> | null;
@@ -87,7 +87,7 @@ export async function listAIReviewQueue({
   return {
     items: (data ?? []).flatMap((ticket) => ticket.ai_analysis ? [{
       ...ticket.ai_analysis,
-      ticket: { id: ticket.id, title: ticket.title, ticket_number: ticket.ticket_number,
+      ticket: { id: ticket.id, title: ticket.title, content: ticket.content, category: ticket.category, created_at: ticket.created_at, ticket_number: ticket.ticket_number,
         status: ticket.status, priority: ticket.priority, assignee_id: ticket.assignee_id,
         customer: ticket.customer, assignee: ticket.assignee },
     }] : []),

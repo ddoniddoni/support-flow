@@ -2,11 +2,12 @@
 
 import { AlertCircle } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { EmptyState } from "@/components/common/empty-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { AttachmentList } from "@/features/attachments/attachment-list";
 import { recordDemoEvent } from "@/features/demo/demo-missions";
 import { CustomerFeedback } from "@/features/feedback/customer-feedback";
@@ -30,19 +31,6 @@ type TicketDetailViewProps = {
   ticketId: string;
   profile: Profile;
 };
-
-const desktopQuery = "(min-width: 1280px)";
-
-function subscribeDesktop(onChange: () => void) {
-  const media = window.matchMedia(desktopQuery);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-}
-
-/** The side panel sits beside the timeline on wide screens and in a sheet otherwise. */
-function useIsDesktop() {
-  return useSyncExternalStore(subscribeDesktop, () => window.matchMedia(desktopQuery).matches, () => true);
-}
 
 function StaffTicketWorkspace({ data, profile }: { data: TicketDetailData & { ticket: NonNullable<TicketDetailData["ticket"]> }; profile: Profile }) {
   const { ticket } = data;
@@ -115,7 +103,7 @@ function StaffTicketWorkspace({ data, profile }: { data: TicketDetailData & { ti
           </aside>
         ) : (
           <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
-            <SheetContent side="right" className="w-full overflow-y-auto px-4 pt-3 pb-6 data-[side=right]:sm:max-w-md">
+            <SheetContent side="right" className="overflow-y-auto px-4 pt-3 pb-6 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
               <SheetTitle className="sr-only">처리와 AI</SheetTitle>
               {sidePanel}
             </SheetContent>

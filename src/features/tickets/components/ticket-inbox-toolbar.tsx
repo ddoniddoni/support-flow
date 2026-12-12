@@ -1,12 +1,11 @@
 "use client";
 
-import { ListFilter, Search, X } from "lucide-react";
+import { ListFilter, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 
 import { AppSelect } from "@/components/ui/app-select";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchBox } from "@/components/common/search-box";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { categoryLabels, priorityLabels, sentimentLabels, urgencyLabels } from "@/lib/domain-labels";
 import { cn } from "@/lib/utils";
@@ -52,53 +51,6 @@ function readParam(searchParams: URLSearchParams, param: string) {
   if (param === "status" || param === "assignee" || param === "ai_review") return readViewParams(searchParams)[param];
   const value = searchParams.get(param);
   return value && value !== "all" ? value : undefined;
-}
-
-function SearchBox({ value, onSearch }: { value: string; onSearch: (value: string) => void }) {
-  const [input, setInput] = useState(value);
-  const [syncedValue, setSyncedValue] = useState(value);
-  // Follow URL changes made elsewhere (back button, "모두 지우기") without remounting the field.
-  if (value !== syncedValue) {
-    setSyncedValue(value);
-    if (value !== input.trim()) setInput(value);
-  }
-
-  useEffect(() => {
-    const trimmed = input.trim();
-    if (trimmed === value) return;
-    const timer = window.setTimeout(() => onSearch(trimmed), 300);
-    return () => window.clearTimeout(timer);
-  }, [input, value, onSearch]);
-
-  return (
-    <div className="relative w-full sm:w-72">
-      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-      <Input
-        type="search"
-        aria-label="문의 제목 검색"
-        className="h-9 pr-8 pl-9"
-        value={input}
-        placeholder="제목으로 검색"
-        onChange={(event) => setInput(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") onSearch(input.trim());
-        }}
-      />
-      {input ? (
-        <button
-          type="button"
-          aria-label="검색어 지우기"
-          className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-          onClick={() => {
-            setInput("");
-            onSearch("");
-          }}
-        >
-          <X className="size-3.5" aria-hidden="true" />
-        </button>
-      ) : null}
-    </div>
-  );
 }
 
 export function TicketInboxToolbar({
@@ -166,7 +118,7 @@ export function TicketInboxToolbar({
       </nav>
 
       <div className="flex flex-wrap items-center gap-2">
-        <SearchBox value={query} onSearch={(value) => onUpdate({ q: value || null, page: null }, { replace: true })} />
+        <SearchBox label="문의 제목 검색" value={query} onSearch={(value) => onUpdate({ q: value || null, page: null }, { replace: true })} />
 
         <Popover>
           <PopoverTrigger render={<Button type="button" variant="outline" size="sm" className="h-9" />}>

@@ -96,6 +96,22 @@ test.describe("admin", () => {
     await expect(page).not.toHaveURL(/priority=/);
   });
 
+  test("reviews AI output in the workbench without leaving the page", async ({ page }) => {
+    await page.goto("/tickets/ai-review");
+    const list = page.getByRole("list", { name: "검토 대기 목록" });
+    const empty = page.getByText(/검토할 AI 판단이 (없|모두)/);
+    await expect(list.or(empty)).toBeVisible();
+    if (await empty.isVisible()) test.skip(true, "no AI output waits for review");
+
+    await expect(page.locator("#review-detail-title")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "AI 제안과 현재 값" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /AI 판단 확인/ })).toBeEnabled();
+    // Opening and cancelling the exclude dialog writes nothing.
+    await page.keyboard.press("x");
+    await expect(page.getByText("이 AI 분석을 제외할까요?")).toBeVisible();
+    await page.getByRole("button", { name: "취소", exact: true }).click();
+  });
+
   test("opens admin-only user management", async ({ page }) => {
     await page.goto("/admin/users");
     await expect(page).toHaveURL(/\/admin\/users/);
