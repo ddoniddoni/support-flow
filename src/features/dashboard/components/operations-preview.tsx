@@ -113,21 +113,19 @@ export function DistributionList({
   return (
     <div>
       <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
-      <ul className="mt-3 grid gap-1">
+      <ul className="mt-2 grid">
         {visible.map((item) => (
           <li key={item.key}>
             <Link
               href={`/tickets?${filterKey}=${item.key}`}
-              className="block rounded-md px-2 py-1.5 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="grid grid-cols-[4.75rem_minmax(0,1fr)_5.25rem] items-center gap-3 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="flex items-center justify-between gap-3 text-sm">
-                <span className="text-foreground">{item.label}</span>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  <span className="font-medium text-foreground">{item.count}건</span> · {item.percentage}%
-                </span>
-              </span>
-              <span className="mt-1.5 block h-1.5 rounded-full bg-muted">
+              <span className="truncate text-foreground">{item.label}</span>
+              <span aria-hidden="true" className="block h-1.5 rounded-full bg-muted">
                 <span className="block h-1.5 rounded-full bg-primary" style={{ width: `${item.percentage}%` }} />
+              </span>
+              <span className="text-right text-xs text-muted-foreground tabular-nums">
+                <span className="font-medium text-foreground">{item.count}건</span> · {item.percentage}%
               </span>
             </Link>
           </li>
@@ -142,7 +140,7 @@ function DistributionPanel({ stats }: { stats: DashboardStats }) {
     <section aria-labelledby="distribution-title" className="min-w-0 rounded-xl border border-border bg-card p-5">
       <h2 id="distribution-title" className="text-base font-semibold">문의 분포</h2>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">전체 {stats.totalTickets}건 기준입니다. 항목을 선택하면 해당 문의만 봅니다.</p>
-      <div className="mt-4 grid gap-5">
+      <div className="mt-4 grid gap-4">
         <DistributionList filterKey="status" items={stats.statusDistribution} title="답변 상태" />
         <DistributionList filterKey="category" items={stats.categoryDistribution} title="문의 유형" />
       </div>
@@ -310,7 +308,7 @@ export function OperationsPreview({
           {isAdmin ? <AssigneeManagementPanel isAdmin items={stats.assigneeWorkload} /> : <p className="px-2 text-xs leading-6 text-muted-foreground">모든 지표와 문의는 현재 본인에게 배정된 범위입니다. 새 배정과 고객 메시지는 알림에서 확인할 수 있습니다.</p>}
         </aside>
       </div>
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <TicketTrendChart items={stats.dailyTrend} scopeLabel={isAdmin ? "날짜별 새 문의와 지원팀이 보낸 고객 답변 수입니다." : "내게 배정된 새 문의와 내가 보낸 고객 답변 수입니다."} />
         <DistributionPanel stats={stats} />
       </div>

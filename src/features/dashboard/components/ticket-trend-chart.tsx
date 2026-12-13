@@ -45,7 +45,7 @@ export function TicketTrendChart({ items, scopeLabel }: { items: DailyTrendItem[
   const isEmpty = totals.created === 0 && totals.answered === 0;
 
   return (
-    <section id="ticket-trend" aria-labelledby="ticket-trend-title" className="min-w-0 scroll-mt-20 rounded-xl border border-border bg-card p-5">
+    <section id="ticket-trend" aria-labelledby="ticket-trend-title" className="flex min-w-0 scroll-mt-20 flex-col rounded-xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="ticket-trend-title" className="text-base font-semibold">최근 7일 접수 · 답변</h2>
@@ -74,8 +74,11 @@ export function TicketTrendChart({ items, scopeLabel }: { items: DailyTrendItem[
       </ul>
 
       {view === "chart" ? (
-        <div className="relative mt-3 h-56" role="img" aria-label={`최근 7일 접수 ${totals.created}건, 답변 ${totals.answered}건. 날짜별 수치는 표로 보기에서 확인할 수 있습니다.`}>
-          <TicketTrendPlot points={points} />
+        <div className="relative mt-3 min-h-56 flex-1" role="img" aria-label={`최근 7일 접수 ${totals.created}건, 답변 ${totals.answered}건. 날짜별 수치는 표로 보기에서 확인할 수 있습니다.`}>
+          {/* Absolute so the plot fills whatever height the card is stretched to without feeding back into it. */}
+          <div className="absolute inset-0">
+            <TicketTrendPlot points={points} />
+          </div>
           {isEmpty ? (
             <p className="absolute left-1/2 top-1/3 -translate-x-1/2 rounded-md bg-card px-3 py-1 text-center text-sm text-muted-foreground">최근 7일 동안 접수되거나 답변한 문의가 없습니다.</p>
           ) : null}
