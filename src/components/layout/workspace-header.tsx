@@ -60,7 +60,7 @@ function WorkspaceLogo({
         <span className="block truncate text-sm font-semibold text-sidebar-foreground">
           SupportFlow
         </span>
-        <span className="block truncate text-xs text-sidebar-foreground/60">
+        <span className="block truncate text-xs text-sidebar-foreground/75">
           지원팀 워크스페이스
         </span>
       </span>
@@ -93,7 +93,7 @@ function NavLink({
       title={isCompact ? item.label : undefined}
       aria-label={isCompact ? item.label : undefined}
     >
-      <Icon className={cn("size-4 shrink-0", isActive ? "text-primary" : "text-sidebar-foreground/60")} aria-hidden="true" />
+      <Icon className={cn("size-4 shrink-0", isActive ? "text-primary" : "text-sidebar-foreground/75")} aria-hidden="true" />
       <span className={cn("truncate", isCompact && "sr-only")}>
         {item.label}
       </span>
@@ -154,7 +154,7 @@ function ProfileBlock({
           {roleLabels[profile.role]}
         </Badge>
       </div>
-      <p className="mt-1 truncate text-xs text-sidebar-foreground/60">
+      <p className="mt-1 truncate text-xs text-sidebar-foreground/75">
         {profile.email}
       </p>
     </div>
@@ -246,6 +246,7 @@ export function WorkspaceHeader({
   return (
     <>
       <aside
+        aria-label="워크스페이스 메뉴"
         className={cn(
           "fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-sidebar-border bg-sidebar py-3 text-sidebar-foreground transition-[width,transform,padding] duration-200 lg:flex",
           sidebarMode === "expanded" && "w-64 px-3",
@@ -316,7 +317,7 @@ export function WorkspaceHeader({
               {isCompact ? (
                 index > 0 ? <span className="mx-auto mb-1 h-px w-6 bg-sidebar-border" aria-hidden="true" /> : null
               ) : (
-                <p className="px-2.5 pb-1 text-xs font-medium text-sidebar-foreground/55">{group.label}</p>
+                <p className="px-2.5 pb-1 text-xs font-medium text-sidebar-foreground/75">{group.label}</p>
               )}
               {group.items.map((item) => (
                 <NavLink

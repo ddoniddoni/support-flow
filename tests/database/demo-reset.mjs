@@ -133,4 +133,94 @@ export async function runDemoResetTests({ db, check, customer }) {
     const updated = await db.query(`select count(*)::int as n from tickets where id = any($1::uuid[]) and updated_at > now() - interval '1 second' and created_at < now() - interval '1 hour'`, [await demoTicketIds()]);
     assert.equal(updated.rows[0].n, 0, 'updated_at should reflect scenario activity, not the reset time');
   });
+
+  await check('demo reset seeds reply templates and keeps templates written by others', async () => {
+    const others = async () => (await db.query('select count(*)::int as n from reply_templates where created_by is distinct from $1', [ids.demoAdmin])).rows[0].n;
+    const before = await others();
+    await reset();
+    const { rows } = await db.query(`select count(*) filter (where is_active)::int as active, count(*) filter (where not is_active)::int as inactive
+      from reply_templates where created_by=$1`, [ids.demoAdmin]);
+    assert.equal(rows[0].active, 7);
+    assert.equal(rows[0].inactive, 1);
+    assert.equal(await others(), before);
+  });
+
+  await check('demo reset restores a seeded template a visitor edited', async () => {
+    const { rows } = await db.query(`select id, content from reply_templates where created_by=$1 and title='오류 재현 정보 요청'`, [ids.demoAdmin]);
+    await db.query(`insert into supportflow_private.reply_template_events(template_id,actor_id,action) values($1,$2,'updated')`, [rows[0].id, ids.demoAdmin]);
+    await db.query(`update reply_templates set content='방문자가 바꾼 내용입니다.' where id=$1`, [rows[0].id]);
+    await reset();
+    const after = await db.query(`select content from reply_templates where created_by=$1 and title='오류 재현 정보 요청'`, [ids.demoAdmin]);
+    assert.equal(after.rows.length, 1);
+    assert.equal(after.rows[0].content, rows[0].content);
+  });
+
+  await check('seeded activity reaches the last half hour so "오늘" fills soon after midnight', async () => {
+    const demo = await demoTicketIds();
+    const created = await db.query(`select count(*)::int as n from tickets where id = any($1::uuid[]) and created_at > now() - interval '30 minutes'`, [demo]);
+    assert.ok(created.rows[0].n >= 1);
+    const answered = await db.query(`select count(*)::int as n from ticket_replies where ticket_id = any($1::uuid[])
+      and not is_internal and author_role in ('agent','admin') and created_at > now() - interval '30 minutes'`, [demo]);
+    assert.ok(answered.rows[0].n >= 1);
+  });
+
+  await check('seeded notifications carry the time of their event, not the reset time', async () => {
+    const { rows } = await db.query(`select count(*)::int as n from support_notifications n
+      where n.ticket_id = any($1::uuid[]) and n.created_at >= (select anchored_at from supportflow_private.demo_clock)`, [await demoTicketIds()]);
+    assert.equal(rows[0].n, 0);
+  });
+
+  const advance = async () => (await db.query('select supportflow_private.advance_demo_clock() as result')).rows[0].result;
+  const frozenIds = async () => (await db.query('select ticket_id from supportflow_private.demo_frozen_tickets order by 1')).rows.map(r => r.ticket_id);
+
+  await check('every seeded ticket starts frozen and the clock does nothing right after a reset', async () => {
+    assert.deepEqual(await frozenIds(), await demoTicketIds());
+    assert.equal(await advance(), 'skipped: clock is current');
+  });
+
+  await check('the demo clock keeps seeded tickets at their age and releases tickets a visitor worked on', async () => {
+    const snapshot = async () => Object.fromEntries((await db.query(`
+      select t.id, extract(epoch from t.created_at) as created, extract(epoch from t.response_due_at) as due,
+        (select extract(epoch from max(r.created_at)) from ticket_replies r where r.ticket_id=t.id) as reply,
+        (select extract(epoch from max(l.created_at)) from ticket_logs l where l.ticket_id=t.id) as log
+      from tickets t where t.id = any($1::uuid[])`, [await demoTicketIds()])).rows.map(r => [r.id, r]));
+    const before = await snapshot();
+    const outsiderCreated = (await db.query('select created_at from tickets where id=$1', [outsider])).rows[0].created_at.getTime();
+
+    // Three hours pass: everything seeded is three hours older than the scenario wants.
+    const frozen = `(select ticket_id from supportflow_private.demo_frozen_tickets)`;
+    await db.exec(`
+      alter table tickets disable trigger user;
+      update tickets set created_at=created_at-interval '3 hours', updated_at=updated_at-interval '3 hours',
+        response_started_at=response_started_at-interval '3 hours', response_due_at=response_due_at-interval '3 hours',
+        response_warning_at=response_warning_at-interval '3 hours' where id in ${frozen};
+      alter table tickets enable trigger user;
+      update ticket_replies set created_at=created_at-interval '3 hours' where ticket_id in ${frozen};
+      update ticket_logs set created_at=created_at-interval '3 hours' where ticket_id in ${frozen};
+      update ticket_ai_analyses set created_at=created_at-interval '3 hours' where ticket_id in ${frozen};
+      update ticket_ai_review_events set created_at=created_at-interval '3 hours' where ticket_id in ${frozen};
+      update ticket_feedback set created_at=created_at-interval '3 hours' where ticket_id in ${frozen};
+      update supportflow_private.demo_clock set anchored_at=anchored_at-interval '3 hours';`);
+
+    // Meanwhile a visitor leaves a note on one ticket.
+    const touched = (await db.query('select id from tickets where assignee_id=$1 and status=$2 order by created_at limit 1', [ids.demoAgent, 'open'])).rows[0].id;
+    await db.query(`insert into ticket_replies(ticket_id,author_id,content,is_internal,author_role) values($1,$2,'방문자가 남긴 메모입니다.',true,'agent')`, [touched, ids.demoAgent]);
+    const visitorNote = (await db.query(`select created_at from ticket_replies where ticket_id=$1 and content='방문자가 남긴 메모입니다.'`, [touched])).rows[0].created_at.getTime();
+
+    assert.match(await advance(), /^advanced 28 tickets by 03:00:\d\d, released 1$/);
+    const after = await snapshot();
+    const close = (a, b, label) => assert.ok(Math.abs(Number(a) - Number(b)) < 60, `${label}: ${a} vs ${b}`);
+    for (const [id, row] of Object.entries(before)) {
+      const offset = id === touched ? 3 * 3600 : 0;
+      close(after[id].created, Number(row.created) - offset, 'created_at');
+      if (row.due !== null) close(after[id].due, Number(row.due) - offset, 'response_due_at');
+      if (row.log !== null) close(after[id].log, Number(row.log) - offset, 'ticket log');
+      if (row.reply !== null && id !== touched) close(after[id].reply, row.reply, 'reply');
+    }
+    assert.ok(!(await frozenIds()).includes(touched), 'the visited ticket keeps real time from now on');
+    const note = (await db.query(`select created_at from ticket_replies where ticket_id=$1 and content='방문자가 남긴 메모입니다.'`, [touched])).rows[0].created_at.getTime();
+    assert.equal(note, visitorNote, 'the visitor note is never moved');
+    assert.equal((await db.query('select created_at from tickets where id=$1', [outsider])).rows[0].created_at.getTime(), outsiderCreated);
+    assert.equal(await advance(), 'skipped: clock is current');
+  });
 }

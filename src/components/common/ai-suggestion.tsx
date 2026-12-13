@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * Visual grammar used across SupportFlow:
- * dashed = an AI suggestion nobody has confirmed yet, solid = confirmed by a person.
+ * an AI suggestion nobody has confirmed yet is drawn dashed (frames) or as a soft tinted
+ * chip (small values); a value a person confirmed is drawn with a solid border.
  */
 export type SuggestionState = "suggested" | "confirmed";
 

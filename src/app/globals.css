@@ -29,6 +29,7 @@
   --color-note-soft: var(--tone-note-bg);
   --color-note-line: var(--tone-note-line);
   --color-ai: var(--tone-ai-fg);
+  --color-ai-soft: var(--tone-ai-bg);
   --color-ai-line: var(--tone-ai-line);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -137,7 +138,9 @@
   --tone-note-bg: #fff3bf;
   --tone-note-fg: #6b5310;
   --tone-note-line: #d9b23a;
-  /* AI suggestions are drawn dashed until a person confirms them. */
+  /* AI suggestions: dashed frames for large areas, a soft tinted chip for small values.
+     A person's confirmation is drawn with a solid border. */
+  --tone-ai-bg: #edf0fc;
   --tone-ai-fg: #26389a;
   --tone-ai-line: #7d8fdc;
   --workspace-sidebar-width: 16rem;
@@ -195,6 +198,7 @@
   --tone-note-bg: #3a3216;
   --tone-note-fg: #f3dc8c;
   --tone-note-line: #8a7330;
+  --tone-ai-bg: rgb(142 162 240 / 12%);
   --tone-ai-fg: #c3cef8;
   --tone-ai-line: #8ea2f0;
 }
