@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     if (role !== "all") query = query.eq("role", role);
     const [users, events] = await Promise.all([
       query.order("created_at", { ascending: false }).order("id").range((page - 1) * 20, page * 20 - 1),
-      auth.supabase.from("user_management_events").select("*").order("created_at", { ascending: false }).order("id").limit(10),
+      auth.supabase.from("user_management_events").select("*, actor:profiles!user_management_events_actor_id_fkey(name,email)").order("created_at", { ascending: false }).order("id").limit(10),
     ]);
     if (users.error) throw users.error;
     if (events.error) throw events.error;

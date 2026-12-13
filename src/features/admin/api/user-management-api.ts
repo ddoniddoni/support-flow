@@ -3,7 +3,10 @@ import type { Role } from "@/types/domain";
 import type { CreateManagedUserInput } from "../schemas/user-management-schema";
 
 export type ManagedUser = Tables<"profiles">;
-export type UserListResult = { users: ManagedUser[]; total: number; events: Tables<"user_management_events">[]; canCreate: boolean };
+export type UserManagementEvent = Tables<"user_management_events"> & {
+  actor: Pick<Tables<"profiles">, "name" | "email"> | null;
+};
+export type UserListResult = { users: ManagedUser[]; total: number; events: UserManagementEvent[]; canCreate: boolean };
 async function adminFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, { ...init, cache: "no-store", headers: { "Content-Type": "application/json" } });
   const payload = await response.json();

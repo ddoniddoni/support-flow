@@ -26,7 +26,7 @@ const badgeVariants = cva(
         neutral: "border-neutral-line bg-neutral-soft text-neutral",
         note: "border-note-line bg-note-soft text-note",
         // AI suggestion: dashed until a person confirms it.
-        ai: "border-dashed border-ai-line bg-transparent text-ai",
+        ai: "border-transparent bg-ai-soft text-ai",
       },
     },
     defaultVariants: {

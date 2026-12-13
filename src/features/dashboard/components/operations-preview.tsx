@@ -303,7 +303,7 @@ export function OperationsPreview({
             <p className="border-t border-border bg-muted/20 px-5 py-3 text-xs text-muted-foreground">답변 대기 {pending}건 중 우선 확인할 {stats.recentTickets.length}건을 표시합니다.</p>
           </> : <EmptyQueue emptyHref={emptyHref} emptyLabel={emptyLabel} />}
         </section>
-        <aside className="grid gap-4">
+        <aside aria-label="확인할 항목과 담당자" className="grid gap-4">
           <section className="rounded-xl border border-border bg-card p-5"><h2 className="text-base font-semibold">확인할 항목</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">항목을 선택하면 해당 문의만 볼 수 있습니다.</p><div className="mt-4 grid gap-2">{actions.map(action => <Link key={action.label} href={action.href} className="flex items-center justify-between gap-3 rounded-lg bg-muted/30 p-3 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><span className="text-sm leading-6">{action.label}</span><span className={cn("shrink-0 text-lg font-semibold tabular-nums",action.count ? action.tone : "text-muted-foreground")}>{action.count}건</span></Link>)}</div></section>
           {isAdmin ? <AssigneeManagementPanel isAdmin items={stats.assigneeWorkload} /> : <p className="px-2 text-xs leading-6 text-muted-foreground">모든 지표와 문의는 현재 본인에게 배정된 범위입니다. 새 배정과 고객 메시지는 알림에서 확인할 수 있습니다.</p>}
         </aside>
